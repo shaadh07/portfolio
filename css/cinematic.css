@@ -3082,3 +3082,9 @@ h6 em,
 .work-action {
     text-decoration: none;
 }
+
+/* Work — Project title typography */
+.work-item .work-title {
+    font-size: clamp(1.25rem, 2.5vw, 2rem);
+    line-height: 1.2;
+}

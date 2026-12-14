@@ -137,6 +137,10 @@ async function renderProjects() {
 
         container.replaceChildren(fragment);
 
+        document.dispatchEvent(
+            new CustomEvent('portfolio:projects-rendered')
+        );
+
     } catch (error) {
         console.error('Unable to load projects:', error);
 
