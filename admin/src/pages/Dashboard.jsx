@@ -1,224 +1,387 @@
 
-import { useState } from 'react'
+import {
+  useEffect,
+  useState,
+} from 'react'
 
 import {
-  Layers,
-  LogOut,
-  ShieldCheck,
   FolderKanban,
-  Award,
+  Globe,
   FileText,
-  ChartNoAxesCombined,
-  LoaderCircle,
+  Star,
+  Award,
+  Users,
+  RefreshCw,
+  AlertCircle,
+  Database,
 } from 'lucide-react'
 
-import useAuth from '../hooks/useAuth'
+import PageHeader from '../components/ui/PageHeader'
+import Button from '../components/ui/Button'
 
-const modules = [
+import StatCard from '../components/dashboard/StatCard'
+import QuickActions from '../components/dashboard/QuickActions'
+import RecentProjects from '../components/dashboard/RecentProjects'
+import VisitorChart from '../components/dashboard/VisitorChart'
+
+import {
+  getDashboardStats,
+  getRecentProjects,
+} from '../services/dashboardService'
+import { supabase } from '../lib/supabase'
+
+const statistics = [
   {
-    title: 'Projects',
-    description: 'Manage portfolio projects',
+    key: 'totalProjects',
+    title: 'Total projects',
+    description: 'All portfolio projects',
     icon: FolderKanban,
+    available: true,
   },
   {
-    title: 'Certificates',
-    description: 'Manage certifications',
-    icon: Award,
+    key: 'publishedProjects',
+    title: 'Published projects',
+    description: 'Visible on your portfolio',
+    icon: Globe,
+    available: true,
   },
   {
-    title: 'Resume',
-    description: 'Manage your resume',
+    key: 'draftProjects',
+    title: 'Draft projects',
+    description: 'Unpublished projects',
     icon: FileText,
+    available: true,
   },
   {
-    title: 'Analytics',
-    description: 'Monitor portfolio visitors',
-    icon: ChartNoAxesCombined,
+    key: 'featuredProjects',
+    title: 'Featured projects',
+    description: 'Published homepage selections',
+    icon: Star,
+    available: true,
+  },
+  {
+    key: 'totalCertificates',
+    title: 'Certificates',
+    description: 'Integration pending',
+    icon: Award,
+    available: false,
+  },
+  {
+    key: 'totalVisitors',
+    title: 'Total visitors',
+    description: 'Tracking not configured',
+    icon: Users,
+    available: false,
   },
 ]
 
 export default function Dashboard() {
-  const { user, logout } = useAuth()
+  const [stats, setStats] = useState(null)
 
-  const [signingOut, setSigningOut] = useState(false)
-  const [error, setError] = useState('')
+  const [projects, setProjects] = useState([])
 
-  async function handleLogout() {
-    setSigningOut(true)
-    setError('')
+  const [statsLoading, setStatsLoading] =
+    useState(true)
 
-    try {
-      await logout()
-    } catch {
-      setError('Unable to sign out. Please try again.')
-    } finally {
-      setSigningOut(false)
+  const [projectsLoading, setProjectsLoading] =
+    useState(true)
+
+  const [statsError, setStatsError] =
+    useState('')
+
+  const [projectsError, setProjectsError] =
+    useState('')
+
+  const [lastUpdated, setLastUpdated] =
+    useState(null)
+
+  const [statsRefreshKey, setStatsRefreshKey] =
+    useState(0)
+
+  const [
+    projectsRefreshKey,
+    setProjectsRefreshKey,
+  ] = useState(0)
+
+  const loading =
+    statsLoading || projectsLoading
+
+  /* Load Dashboard Statistics */
+
+  useEffect(() => {
+    let active = true
+
+    async function loadStats() {
+      setStatsLoading(true)
+      setStatsError('')
+
+      try {
+        const data = await getDashboardStats()
+
+        if (!active) return
+
+        setStats(data)
+        setLastUpdated(new Date())
+      } catch (err) {
+        if (!active) return
+
+        console.error(
+          'Dashboard statistics error:',
+          err
+        )
+
+        setStatsError(
+          'Unable to load dashboard statistics. Please try again.'
+        )
+      } finally {
+        if (active) {
+          setStatsLoading(false)
+        }
+      }
     }
+
+    loadStats()
+
+    return () => {
+      active = false
+    }
+  }, [statsRefreshKey])
+
+  /* Load Recent Projects */
+
+  useEffect(() => {
+    let active = true
+
+    async function loadProjects() {
+      setProjectsLoading(true)
+      setProjectsError('')
+
+      try {
+        const data = await getRecentProjects(5)
+
+        if (!active) return
+
+        setProjects(data)
+      } catch (err) {
+        if (!active) return
+
+        console.error(
+          'Recent projects error:',
+          err
+        )
+
+        setProjectsError(
+          'Unable to load recent projects.'
+        )
+      } finally {
+        if (active) {
+          setProjectsLoading(false)
+        }
+      }
+    }
+
+    loadProjects()
+
+    return () => {
+      active = false
+    }
+  }, [projectsRefreshKey])
+
+  /* Refresh Actions */
+
+  function handleRefresh() {
+    if (loading) return
+
+    setStatsRefreshKey((previous) => previous + 1)
+
+    setProjectsRefreshKey(
+      (previous) => previous + 1
+    )
   }
 
+  function retryStats() {
+    if (statsLoading) return
+
+    setStatsRefreshKey((previous) => previous + 1)
+  }
+
+  function retryProjects() {
+
+    if (projectsLoading) return
+
+    setProjectsRefreshKey(
+      (previous) => previous + 1
+    )
+  }
+
+
+  async function testSessionRefresh() {
+    const { error } = await supabase.auth.refreshSession()
+
+    if (error) {
+      console.error('Session refresh failed:', error)
+      return
+    }
+
+    console.info('Session refreshed successfully')
+  }
+
+
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="space-y-6">
 
-      {/* Header */}
+      {/* Page Header */}
 
-      <header className="border-b border-neutral-200 bg-white">
 
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <PageHeader
+        title="Overview"
+        description="Monitor and manage your portfolio."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={testSessionRefresh}
+            >
+              Test session refresh
+            </Button>
 
-          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              icon={RefreshCw}
+              loading={loading}
+              onClick={handleRefresh}
+            >
+              Refresh
+            </Button>
+          </div>
+        }
+      />
 
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-900 text-white">
-              <Layers size={22} />
-            </div>
 
-            <span className="text-lg font-semibold tracking-tight">
-              Portfolio Studio
-            </span>
+      {/* Statistics Error */}
+
+      {statsError && (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-panel border border-danger/20 bg-danger-light p-4 sm:flex-row sm:items-center"
+        >
+
+          <AlertCircle
+            size={20}
+            className="shrink-0 text-danger"
+            aria-hidden="true"
+          />
+
+          <div className="flex-1">
+
+            <p className="text-sm font-medium text-danger">
+              Unable to retrieve statistics
+            </p>
+
+            <p className="mt-1 text-xs text-danger">
+              {statsError}
+            </p>
 
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={signingOut}
-            className="flex shrink-0 items-center gap-2 rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50"
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={retryStats}
+            disabled={statsLoading}
           >
-            {signingOut ? (
-              <LoaderCircle
-                size={17}
-                className="animate-spin"
-              />
-            ) : (
-              <LogOut size={17} />
-            )}
+            Try again
+          </Button>
 
-            {signingOut ? 'Signing out...' : 'Sign out'}
-          </button>
+        </div>
+      )}
+
+      {/* Statistics Grid */}
+
+      <section aria-label="Portfolio statistics">
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+
+          {statistics.map((item) => (
+            <StatCard
+              key={item.key}
+              title={item.title}
+              value={stats?.[item.key]}
+              description={item.description}
+              icon={item.icon}
+              loading={
+                statsLoading && item.available
+              }
+            />
+          ))}
 
         </div>
 
-      </header>
+      </section>
 
-      {/* Main Content */}
+      {/* Dashboard Content */}
 
-      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-5">
 
-        {/* Page Heading */}
+        <div className="min-w-0 xl:col-span-2">
 
-        <div className="mb-8">
-
-          <h1 className="text-3xl font-semibold tracking-tight text-neutral-900">
-            Dashboard
-          </h1>
-
-          <p className="mt-2 text-sm text-neutral-500">
-            Welcome to your portfolio administration panel.
-          </p>
+          <QuickActions />
 
         </div>
 
-        {/* Error Message */}
+        <div className="min-w-0 xl:col-span-3">
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-          >
-            {error}
-          </div>
+          <RecentProjects
+            projects={projects}
+            loading={projectsLoading}
+            error={projectsError}
+            onRetry={retryProjects}
+          />
+
+        </div>
+
+      </div>
+
+      {/* Visitor Activity */}
+
+      <VisitorChart />
+
+      {/* Database Status */}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+
+        <div className="flex items-center gap-2">
+
+          <Database
+            size={14}
+            className={
+              statsError || projectsError
+                ? 'text-danger'
+                : loading
+                  ? 'text-muted'
+                  : 'text-success'
+            }
+            aria-hidden="true"
+          />
+
+          <span>
+            {statsError || projectsError
+              ? 'Some dashboard data is unavailable'
+              : loading
+                ? 'Retrieving dashboard data...'
+                : 'Dashboard data retrieved from Supabase'}
+          </span>
+
+        </div>
+
+        {lastUpdated && (
+          <span>
+            Statistics last updated:{' '}
+            {lastUpdated.toLocaleTimeString()}
+          </span>
         )}
 
-        {/* Authentication Status */}
-
-        <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-
-          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-700">
-            <ShieldCheck size={26} />
-          </div>
-
-          <h2 className="text-xl font-semibold text-neutral-900">
-            You're successfully signed in
-          </h2>
-
-          <p className="mt-2 text-sm text-neutral-500">
-            Your owner account has been authenticated
-            and authorized.
-          </p>
-
-          <div className="mt-6 border-t border-neutral-100 pt-5">
-
-            <p className="text-xs text-neutral-500">
-              Signed in as
-            </p>
-
-            <p className="mt-1 break-all text-sm font-medium text-neutral-900">
-              {user?.email}
-            </p>
-
-            <div className="mt-4 flex items-center gap-2">
-
-              <span className="h-2 w-2 rounded-full bg-green-500" />
-
-              <span className="text-sm font-medium text-green-700">
-                Owner access verified
-              </span>
-
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* Management Modules */}
-
-        <section className="mt-8">
-
-          <h2 className="mb-4 text-lg font-semibold">
-            Management
-          </h2>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
-            {modules.map((module) => {
-              const Icon = module.icon
-
-              return (
-                <article
-                  key={module.title}
-                  className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm"
-                >
-
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700">
-                    <Icon size={21} />
-                  </div>
-
-                  <h3 className="font-semibold text-neutral-900">
-                    {module.title}
-                  </h3>
-
-                  <p className="mt-1 text-sm text-neutral-500">
-                    {module.description}
-                  </p>
-
-                  <p className="mt-5 text-xs text-neutral-400">
-                    Coming soon
-                  </p>
-
-                </article>
-              )
-            })}
-
-          </div>
-
-        </section>
-
-        {/* Footer */}
-
-        <footer className="mt-12 text-center text-xs text-neutral-400">
-          Portfolio Studio · Private administration
-        </footer>
-
-      </main>
+      </div>
 
     </div>
   )

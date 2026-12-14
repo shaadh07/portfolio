@@ -1,5 +1,6 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
 import AuthContext from './AuthContext'
 import { supabase } from '../lib/supabase'
 
@@ -16,34 +17,64 @@ export default function AuthProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(false)
   const [loading, setLoading] = useState(true)
 
+  const verifiedUserId = useRef(null)
+
   useEffect(() => {
     let active = true
     let revision = 0
+    let timer = null
 
-    async function syncSession(session, current) {
-      if (!active || current !== revision) return
-
-      setLoading(true)
+    function clearAuthorization() {
+      verifiedUserId.current = null
       setUser(null)
       setIsAdmin(false)
+    }
+
+    async function syncSession(session, current) {
+      const isCurrent = () =>
+        active && current === revision
+
+      if (!isCurrent()) return
+
+      if (!session?.user) {
+        clearAuthorization()
+        setLoading(false)
+        return
+      }
+
+      const sameVerifiedUser =
+        verifiedUserId.current === session.user.id
+
+      if (!sameVerifiedUser) {
+        clearAuthorization()
+        setLoading(true)
+      }
 
       try {
-        if (!session?.user) return
-
         const allowed = await verifyAdmin()
 
-        if (!active || current !== revision) return
+        if (!isCurrent()) return
 
-        if (allowed) {
-          setUser(session.user)
-          setIsAdmin(true)
-        } else {
+        if (!allowed) {
+          clearAuthorization()
+          setLoading(false)
+
           await supabase.auth.signOut()
+          return
         }
+
+        verifiedUserId.current = session.user.id
+
+        setUser(session.user)
+        setIsAdmin(true)
       } catch (error) {
-        console.error('Authorization failed:', error.message)
+        if (!isCurrent()) return
+
+        console.error('Authorization failed:', error)
+
+        clearAuthorization()
       } finally {
-        if (active && current === revision) {
+        if (isCurrent()) {
           setLoading(false)
         }
       }
@@ -55,7 +86,9 @@ export default function AuthProvider({ children }) {
       (_event, session) => {
         const current = ++revision
 
-        setTimeout(() => {
+        clearTimeout(timer)
+
+        timer = setTimeout(() => {
           syncSession(session, current)
         }, 0)
       }
@@ -63,6 +96,7 @@ export default function AuthProvider({ children }) {
 
     return () => {
       active = false
+      clearTimeout(timer)
       subscription.unsubscribe()
     }
   }, [])
@@ -95,8 +129,11 @@ export default function AuthProvider({ children }) {
 
     if (error) throw error
 
+    verifiedUserId.current = null
+
     setUser(null)
     setIsAdmin(false)
+    setLoading(false)
   }
 
   return (

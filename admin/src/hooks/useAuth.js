@@ -7,7 +7,7 @@ export default function useAuth() {
 
   if (!context) {
     throw new Error(
-      'useAuth must be used inside AuthProvider'
+      'useAuth must be used within AuthProvider'
     )
   }
 
