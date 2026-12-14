@@ -1,0 +1,169 @@
+
+@import "tailwindcss";
+
+/* ========================================
+   PORTFOLIO STUDIO — DESIGN SYSTEM
+======================================== */
+
+@theme {
+  /* Typography */
+
+  --font-sans: "Inter", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Core Colors */
+
+  --color-primary: #171717;
+  --color-primary-hover: #262626;
+  --color-primary-foreground: #ffffff;
+
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+
+  --color-border: #e5e7eb;
+  --color-border-strong: #d4d4d4;
+
+  --color-foreground: #171717;
+  --color-secondary: #525252;
+  --color-muted: #737373;
+
+  /* Semantic Colors */
+
+  --color-success: #15803d;
+  --color-success-light: #f0fdf4;
+
+  --color-warning: #b45309;
+  --color-warning-light: #fffbeb;
+
+  --color-danger: #dc2626;
+  --color-danger-light: #fef2f2;
+
+  --color-info: #2563eb;
+  --color-info-light: #eff6ff;
+
+  /* Layout Dimensions */
+
+  --spacing-sidebar: 16rem;
+  --spacing-topbar: 4rem;
+
+  /* Border Radius */
+
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --radius-dialog: 1rem;
+
+  /* Shadows */
+
+  --shadow-panel:
+    0 1px 2px 0 rgb(0 0 0 / 0.04);
+
+  --shadow-dropdown:
+    0 4px 12px rgb(0 0 0 / 0.08);
+
+  --shadow-dialog:
+    0 20px 40px rgb(0 0 0 / 0.12);
+}
+
+/* ========================================
+   GLOBAL BASE STYLES
+======================================== */
+
+@layer base {
+  :root {
+    font-family: var(--font-sans);
+    color: var(--color-foreground);
+    background-color: var(--color-background);
+
+    color-scheme: light;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-width: 320px;
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-info);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    color: #ffffff;
+    background-color: #404040;
+  }
+
+  /* Scrollbar */
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #d4d4d4 transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #d4d4d4;
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #a3a3a3;
+  }
+
+  /* Accessibility */
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

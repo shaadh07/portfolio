@@ -564,7 +564,7 @@ function initSkillTabs() {
 
 function initCertificateGallery() {
 
-    const cards = Array.from(
+    let cards = Array.from(
         document.querySelectorAll("[data-certificate-src]")
     );
 
@@ -577,8 +577,7 @@ function initCertificateGallery() {
     const next = document.getElementById("next-certificate");
     const close = document.getElementById("certificate-close");
 
-    if (!cards.length || !dialog || !image || !title ||
-        !counter || !prev || !next || !close) return;
+  
 
     let currentIndex = 0;
     let activeCard;
@@ -619,19 +618,32 @@ function initCertificateGallery() {
 
     /* Open certificate */
 
-    cards.forEach((card, index) => {
+/* Open dynamic certificate */
 
-        card.addEventListener("click", () => {
+    document.addEventListener("click", event => {
+        const card = event.target.closest(
+            "[data-certificate-src]"
+        );
 
-            activeCard = card;
+        if (!card) return;
 
-            showCertificate(index);
-            dialog.showModal();
+        cards = Array.from(
+            document.querySelectorAll(
+                "[data-certificate-src]"
+            )
+        );
 
-            document.body.classList.add("gallery-open");
+        const index = cards.indexOf(card);
 
-        });
+        if (index === -1) return;
 
+        activeCard = card;
+
+        showCertificate(index);
+
+        dialog.showModal();
+
+        document.body.classList.add("gallery-open");
     });
 
     /* Previous and next */

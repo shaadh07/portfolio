@@ -9,9 +9,8 @@
     const previous = controls?.querySelector("[data-certificate-prev]");
     const next = controls?.querySelector("[data-certificate-next]");
     const count = controls?.querySelector(".certificate-carousel-count");
-    const cards = Array.from(track?.querySelectorAll(".certificate-card") || []);
+    let cards = Array.from(track?.querySelectorAll(".certificate-card") || []);
 
-    if (!track || !controls || !previous || !next || !count || !cards.length) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const tolerance = 2;
@@ -74,4 +73,20 @@
 
     track.classList.add("is-carousel-ready");
     updateControls();
+
+    document.addEventListener(
+    "portfolio:certificates-rendered",
+    () => {
+        cards = Array.from(
+            track.querySelectorAll(".certificate-card")
+        );
+
+        track.scrollLeft = 0;
+
+        count.textContent = "00 / 00";
+
+        updateControls();
+    }
+);
+
 })();

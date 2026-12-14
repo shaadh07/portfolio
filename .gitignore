@@ -1,0 +1,15 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+dist/
+
+# Supabase local files
+supabase/.temp/
+supabase/.branches/
+
+# Logs
+*.log
