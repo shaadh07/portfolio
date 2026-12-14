@@ -1,40 +1,50 @@
 
-import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, FolderPlus } from 'lucide-react'
+import {
+  useNavigate,
+  generatePath,
+} from 'react-router-dom'
 
 import PageHeader from '../../components/ui/PageHeader'
-import Button from '../../components/ui/Button'
-import Card from '../../components/ui/Card'
-import EmptyState from '../../components/ui/EmptyState'
+import ProjectForm from '../../components/projects/form/ProjectForm'
 
+import { createProject } from '../../services/projectService'
 import { ROUTES } from '../../constants/routes'
 
 export default function ProjectCreate() {
   const navigate = useNavigate()
+
+  async function handleCreateProject(values) {
+    const project = await createProject(values)
+
+    navigate(
+      generatePath(ROUTES.PROJECT_EDIT, {
+        id: project.id,
+      }),
+      {
+        replace: true,
+        state: {
+          message: 'Project created successfully.',
+        },
+      }
+    )
+  }
+
+  function handleCancel() {
+    navigate(ROUTES.PROJECTS)
+  }
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="New project"
         description="Create a new project for your portfolio."
-        actions={
-          <Button
-            variant="outline"
-            icon={ArrowLeft}
-            onClick={() => navigate(ROUTES.PROJECTS)}
-          >
-            Back to projects
-          </Button>
-        }
       />
 
-      <Card>
-        <EmptyState
-          icon={FolderPlus}
-          title="Project creation form"
-          description="The project editor will be implemented during the project management phase."
-        />
-      </Card>
+      <ProjectForm
+        mode="create"
+        onSubmit={handleCreateProject}
+        onCancel={handleCancel}
+      />
     </div>
   )
 }
