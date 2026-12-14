@@ -1,5 +1,6 @@
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { generatePath, useNavigate } from 'react-router-dom'
 
 import {
@@ -23,9 +24,7 @@ import {
   deleteProject,
 } from '../../../services/projectService'
 
-import {
-  validateProject,
-} from '../../../validators/projectValidator'
+import { validateProject } from '../../../validators/projectValidator'
 
 export default function ProjectActions({
   project,
@@ -33,9 +32,88 @@ export default function ProjectActions({
   onChanged,
 }) {
   const navigate = useNavigate()
+  const triggerRef = useRef(null)
 
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [position, setPosition] = useState({})
+
+  function toggleMenu() {
+    if (open) {
+      setOpen(false)
+      return
+    }
+
+    const rect = triggerRef.current.getBoundingClientRect()
+
+    const menuWidth = 208
+    const menuHeight = 160
+    const spacing = 8
+
+    const spaceBelow = window.innerHeight - rect.bottom
+    const spaceAbove = rect.top
+
+    const openUpward =
+      spaceBelow < menuHeight + spacing &&
+      spaceAbove > spaceBelow
+
+    const availableHeight = Math.max(
+      0,
+      (openUpward ? spaceAbove : spaceBelow) - spacing * 2
+    )
+
+    setPosition({
+      left: Math.max(
+        spacing,
+        Math.min(
+          rect.right - menuWidth,
+          window.innerWidth - menuWidth - spacing
+        )
+      ),
+      top: openUpward ? undefined : rect.bottom + spacing,
+      bottom: openUpward
+        ? window.innerHeight - rect.top + spacing
+        : undefined,
+      width: menuWidth,
+      maxWidth: 'calc(100vw - 16px)',
+      maxHeight: availableHeight,
+    })
+
+    setOpen(true)
+  }
+
+  useEffect(() => {
+    if (!open) return
+
+    function closeMenu() {
+      setOpen(false)
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        closeMenu()
+        triggerRef.current?.querySelector('button')?.focus()
+      }
+    }
+
+    function handleScroll(event) {
+      if (event.target?.closest?.('[data-project-menu]')) {
+        return
+      }
+
+      closeMenu()
+    }
+
+    window.addEventListener('resize', closeMenu)
+    window.addEventListener('scroll', handleScroll, true)
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('resize', closeMenu)
+      window.removeEventListener('scroll', handleScroll, true)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
 
   function handleEdit() {
     navigate(
@@ -53,13 +131,12 @@ export default function ProjectActions({
 
     try {
       await action()
-      onChanged?.()
+      await onChanged?.()
     } catch (error) {
       console.error('Project action failed:', error)
 
       window.alert(
-        error?.message ||
-        'Unable to complete the action.'
+        error?.message || 'Unable to complete the action.'
       )
     } finally {
       setLoading(false)
@@ -78,7 +155,7 @@ export default function ProjectActions({
 
       if (!validation.isValid) {
         throw new Error(
-          'Complete the project title, description and view URL before publishing.'
+          'Complete the required project details before publishing.'
         )
       }
 
@@ -102,6 +179,8 @@ export default function ProjectActions({
   }
 
   function handleDelete() {
+    setOpen(false)
+
     const confirmed = window.confirm(
       `Permanently delete "${project.title}"? This action cannot be undone.`
     )
@@ -135,84 +214,88 @@ export default function ProjectActions({
         {showLabel ? 'Edit project' : 'Edit'}
       </Button>
 
-      <Button
-        variant="outline"
-        size="sm"
-        icon={MoreHorizontal}
-        loading={loading}
-        aria-label="Project actions"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      />
+      <div ref={triggerRef}>
+        <Button
+          variant="outline"
+          size="sm"
+          icon={MoreHorizontal}
+          loading={loading}
+          aria-label="Project actions"
+          aria-expanded={open}
+          onClick={toggleMenu}
+        />
+      </div>
 
-      {open && (
-        <>
-          <button
-            type="button"
-            className="fixed inset-0 z-30 cursor-default"
-            aria-label="Close project actions"
-            onClick={() => setOpen(false)}
-          />
+      {open &&
+        createPortal(
+          <>
+            <button
+              type="button"
+              className="fixed inset-0 z-[100] cursor-default bg-transparent"
+              aria-label="Close project actions"
+              tabIndex={-1}
+              onClick={() => setOpen(false)}
+            />
 
-          <div
-            className="
-              absolute right-0 top-full z-40
-              mt-2 w-48 rounded-panel
-              border border-border bg-surface
-              p-1 shadow-dropdown
-            "
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                setOpen(false)
-              }
-            }}
-          >
-            {project.is_published ? (
+            <div
+              data-project-menu
+              role="group"
+              aria-label="Project actions"
+              style={position}
+              className="
+                fixed z-[101]
+                overflow-y-auto
+                rounded-panel border border-border
+                bg-surface p-1 shadow-lg
+              "
+            >
+              {project.is_published ? (
+                <button
+                  type="button"
+                  className={menuItemClass}
+                  onClick={handleUnpublish}
+                >
+                  <EyeOff size={16} />
+                  Unpublish
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={menuItemClass}
+                  onClick={handlePublish}
+                >
+                  <Globe size={16} />
+                  Publish
+                </button>
+              )}
+
               <button
                 type="button"
                 className={menuItemClass}
-                onClick={handleUnpublish}
+                disabled={!project.is_published}
+                onClick={handleFeatured}
               >
-                <EyeOff size={16} />
-                Unpublish
+                <Star size={16} />
+
+                {project.is_featured
+                  ? 'Remove featured'
+                  : 'Mark as featured'}
               </button>
-            ) : (
+
+              <div className="my-1 border-t border-border" />
+
               <button
                 type="button"
-                className={menuItemClass}
-                onClick={handlePublish}
+                className={`${menuItemClass} text-danger`}
+                onClick={handleDelete}
               >
-                <Globe size={16} />
-                Publish
+                <Trash2 size={16} />
+                Delete project
               </button>
-            )}
-
-            <button
-              type="button"
-              className={menuItemClass}
-              disabled={!project.is_published}
-              onClick={handleFeatured}
-            >
-              <Star size={16} />
-
-              {project.is_featured
-                ? 'Remove featured'
-                : 'Mark as featured'}
-            </button>
-
-            <div className="my-1 border-t border-border" />
-
-            <button
-              type="button"
-              className={`${menuItemClass} text-danger`}
-              onClick={handleDelete}
-            >
-              <Trash2 size={16} />
-              Delete project
-            </button>
-          </div>
-        </>
-      )}
+            </div>
+          </>,
+          document.body
+        )}
     </div>
   )
 }
