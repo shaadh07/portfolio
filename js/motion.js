@@ -447,100 +447,100 @@ document.addEventListener("DOMContentLoaded", () => {
    WORK — SMOOTH ACCORDION ANIMATION
 ========================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
+    function initProjectAnimations() {
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        );
 
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    );
+        document.querySelectorAll("details.work-item")
+            .forEach(item => {
+                if (item.dataset.animationReady) return;
 
-    document.querySelectorAll("details.work-item")
-        .forEach(item => {
+                const summary = item.querySelector(".work-row");
+                const content = item.querySelector(".work-expanded");
 
-            const summary = item.querySelector(".work-row");
-            const content = item.querySelector(".work-expanded");
+                if (!summary || !content) return;
 
-            if (!summary || !content) return;
+                item.dataset.animationReady = "true";
 
-            /* Create animation wrapper */
+                const wrapper = document.createElement("div");
 
-            const wrapper = document.createElement("div");
+                wrapper.className = "work-expand-shell";
 
-            wrapper.className = "work-expand-shell";
+                content.before(wrapper);
+                wrapper.appendChild(content);
 
-            content.before(wrapper);
-            wrapper.appendChild(content);
+                let isAnimating = false;
 
-            let isAnimating = false;
+                summary.addEventListener("click", event => {
+                    if (
+                        reducedMotion.matches ||
+                        typeof wrapper.animate !== "function"
+                    ) return;
 
-            summary.addEventListener("click", event => {
+                    event.preventDefault();
 
-                if (
-                    reducedMotion.matches ||
-                    typeof wrapper.animate !== "function"
-                ) return;
+                    if (isAnimating) return;
 
-                event.preventDefault();
+                    isAnimating = true;
 
-                if (isAnimating) return;
+                    const isOpening = !item.open;
 
-                isAnimating = true;
+                    item.classList.add("is-animating");
 
-                const isOpening = !item.open;
+                    let startHeight;
+                    let endHeight;
 
-                item.classList.add("is-animating");
-
-                let startHeight;
-                let endHeight;
-
-                if (isOpening) {
-
-                    item.open = true;
-
-                    startHeight = 0;
-                    endHeight = wrapper.scrollHeight;
-                } else {
-
-                    item.classList.add("is-collapsing");
-
-                    startHeight = wrapper.offsetHeight;
-                    endHeight = 0;
-                }
-
-                const animation = wrapper.animate(
-
-                    [
-                        {
-                            height: `${startHeight}px`,
-                            opacity: isOpening ? 0 : 1
-                        },
-
-                        {
-                            height: `${endHeight}px`,
-                            opacity: isOpening ? 1 : 0
-                        }
-                    ],
-
-                    {
-                        duration: 500,
-                        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                        fill: "both"
+                    if (isOpening) {
+                        item.open = true;
+                        startHeight = 0;
+                        endHeight = wrapper.scrollHeight;
+                    } else {
+                        item.classList.add("is-collapsing");
+                        startHeight = wrapper.offsetHeight;
+                        endHeight = 0;
                     }
 
-                );
-
-                animation.onfinish = () => {
-
-                    item.open = isOpening;
-
-                    animation.cancel();
-
-                    item.classList.remove(
-                        "is-animating",
-                        "is-collapsing"
+                    const animation = wrapper.animate(
+                        [
+                            {
+                                height: `${startHeight}px`,
+                                opacity: isOpening ? 0 : 1
+                            },
+                            {
+                                height: `${endHeight}px`,
+                                opacity: isOpening ? 1 : 0
+                            }
+                        ],
+                        {
+                            duration: 500,
+                            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                            fill: "both"
+                        }
                     );
 
-                    isAnimating = false;
-                };
+                    animation.onfinish = () => {
+                        item.open = isOpening;
+
+                        animation.cancel();
+
+                        item.classList.remove(
+                            "is-animating",
+                            "is-collapsing"
+                        );
+
+                        isAnimating = false;
+                    };
+                });
             });
-        });
-});
+    }
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initProjectAnimations
+    );
+
+    document.addEventListener(
+        "portfolio:projects-rendered",
+        initProjectAnimations
+    );

@@ -292,7 +292,7 @@
                         <h2 class="work-section-heading">Recent Projects</h2>
                     </div>
                     <!-- Project List -->
-                    <div class="work-list">
+                    <div class="work-list" id="dynamic-projects">
                         <div class="work-list-header" aria-hidden="true">
                             <span>Project</span>
                             <span>Discipline</span>
@@ -392,7 +392,11 @@
                     <!-- Section Heading -->
                     <div class="credentials-heading">
                         <h2 class="section-title">My Qualifications.</h2>
-                        <a href="assets/documents/Resume/Resume.docx"
+                        <a id="public-resume-link"
+                            href="assets/documents/Resume/Resume.docx"
+                            class="resume-status credentials-resume"
+                            target="_blank"
+                            rel="noopener noreferrer">
                         class="resume-status credentials-resume"
                         target="_blank"
                         rel="noopener noreferrer">
@@ -426,58 +430,17 @@
                             </div>
                         </div>
 
-                        <div class="certificate-grid" id="certificate-carousel"
-                             role="region" aria-labelledby="certifications-label"
-                             data-lenis-prevent-horizontal>
+                        
+                    <div class="certificate-grid"
+                        id="certificate-carousel"
+                        role="region"
+                        aria-labelledby="certifications-label"
+                        data-lenis-prevent-horizontal>
 
-                            <!-- IBM -->
-                            <button class="certificate-card" type="button" aria-haspopup="dialog" aria-controls="certificate-dialog"
-                                data-certificate-src="assets/Documents/Certificates/ibm-python.webp"
-                                data-certificate-title="Python for Data Science, AI & Development">
-
-                                <div class="certificate-preview">
-                                    <img src="assets/Documents/Certificates/ibm-python.webp"
-                                        alt="IBM Certificate" loading="lazy">
-                                </div>
-
-                                <span class="certificate-issuer">IBM / Coursera · 2025</span>
-                                <h3>Python for Data Science, AI & Development</h3>
-
-                            </button>
-
-                            <!-- NPTEL -->
-                            <button class="certificate-card" type="button" aria-haspopup="dialog" aria-controls="certificate-dialog"
-                                data-certificate-src="assets/Documents/Certificates/nptel-cloud.webp"
-                                data-certificate-title="Cloud Computing">
-
-                                <div class="certificate-preview">
-                                    <img src="assets/Documents/Certificates/nptel-cloud.webp"
-                                        alt="NPTEL Certificate" loading="lazy">
-                                </div>
-
-                                <span class="certificate-issuer">NPTEL / IIT Kharagpur · 2025</span>
-                                <h3>Cloud Computing</h3>
-
-                            </button>
-
-                            <!-- CipherSchools -->
-                            <button class="certificate-card" type="button" aria-haspopup="dialog" aria-controls="certificate-dialog"
-                                data-certificate-src="assets/Documents/Certificates/cipherschools-java.webp"
-                                data-certificate-title="Programming using Java">
-
-                                <div class="certificate-preview">
-                                    <img src="assets/Documents/Certificates/cipherschools-java.webp"
-                                        alt="CipherSchools Certificate" loading="lazy">
-                                </div>
-
-                                <span class="certificate-issuer">CipherSchools · 2024</span>
-                                <h3>Programming using Java</h3>
-
-                            </button>
-
-                        </div>
+                        <p>Loading certificates...</p>
 
                     </div>
+
 
                     <!-- Education -->
                     <div class="credential-education">
@@ -583,11 +546,17 @@
         <!-- 09. JAVASCRIPT -->
         <script src="js/main.js" defer></script>
         <script src="js/certificate-carousel.js" defer></script>
+        
         <!-- Floating Back to Top Button -->
         <a href="#home" class="back-to-top" aria-label="Back to top" title="Back to top" hidden> <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> </a>
         <!-- Same-page navigation curtain (separate from the loading screen) -->
         <div class="section-transition" aria-hidden="true">
             <span class="transition-title"></span>
         </div>
+        <script type="module" src="js/render-projects.js"></script>
+        <script type="module" src="js/certificates.js"></script>
+        <script type="module" src="js/resume.js"></script>
+        <script type="module" src="js/analytics.js"></script>
+
     </body>
 </html>

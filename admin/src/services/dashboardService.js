@@ -1,5 +1,9 @@
 
 import { supabase } from '../lib/supabase'
+import {
+  getAnalytics,
+  summarizeAnalytics,
+} from './analyticsService'
 
 export async function getDashboardStats() {
   const [
@@ -56,13 +60,18 @@ export async function getDashboardStats() {
     throw failedResult.error
   }
 
+  const analytics = summarizeAnalytics(
+    await getAnalytics(30),
+    30
+  )
+
   return {
     totalProjects: totalResult.count,
     publishedProjects: publishedResult.count,
     draftProjects: draftResult.count,
     featuredProjects: featuredResult.count,
-    totalCertificates: null,
-    totalVisitors: null,
+    totalCertificates: analytics.totalCertificates,
+    totalVisitors: analytics.uniqueVisitors,
   }
 }
 
@@ -96,3 +105,4 @@ export async function getRecentProjects(limit = 5) {
 
   return data ?? []
 }
+

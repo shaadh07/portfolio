@@ -3065,3 +3065,20 @@ h6 em,
 @media (prefers-reduced-motion: reduce) {
     .certificate-carousel-arrow { transition: none; }
 }
+
+
+/* Dynamic project content */
+
+.dynamic-project-description {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.dynamic-project-message {
+    padding: 32px 0;
+    opacity: 0.65;
+}
+
+.work-action {
+    text-decoration: none;
+}
