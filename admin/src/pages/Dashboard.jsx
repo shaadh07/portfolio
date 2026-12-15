@@ -1,8 +1,4 @@
-
-import {
-  useEffect,
-  useState,
-} from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   FolderKanban,
@@ -28,85 +24,74 @@ import {
   getDashboardStats,
   getRecentProjects,
 } from '../services/dashboardService'
-import { supabase } from '../lib/supabase'
+
+/* ==========================================
+   Dashboard Statistics
+========================================== */
 
 const statistics = [
   {
     key: 'totalProjects',
     title: 'Total projects',
-    description: 'All portfolio projects',
     icon: FolderKanban,
     available: true,
   },
   {
     key: 'publishedProjects',
     title: 'Published projects',
-    description: 'Visible on your portfolio',
     icon: Globe,
     available: true,
   },
   {
     key: 'draftProjects',
     title: 'Draft projects',
-    description: 'Unpublished projects',
     icon: FileText,
     available: true,
   },
   {
     key: 'featuredProjects',
     title: 'Featured projects',
-    description: 'Published homepage selections',
     icon: Star,
     available: true,
   },
   {
     key: 'totalCertificates',
     title: 'Certificates',
-    description: 'Integration pending',
     icon: Award,
     available: false,
   },
   {
     key: 'totalVisitors',
     title: 'Total visitors',
-    description: 'Tracking not configured',
     icon: Users,
     available: false,
   },
 ]
 
+/* ==========================================
+   Dashboard Component
+========================================== */
+
 export default function Dashboard() {
   const [stats, setStats] = useState(null)
-
   const [projects, setProjects] = useState([])
 
-  const [statsLoading, setStatsLoading] =
-    useState(true)
+  const [statsLoading, setStatsLoading] = useState(true)
+  const [projectsLoading, setProjectsLoading] = useState(true)
 
-  const [projectsLoading, setProjectsLoading] =
-    useState(true)
+  const [statsError, setStatsError] = useState('')
+  const [projectsError, setProjectsError] = useState('')
 
-  const [statsError, setStatsError] =
-    useState('')
+  const [lastUpdated, setLastUpdated] = useState(null)
 
-  const [projectsError, setProjectsError] =
-    useState('')
+  const [statsRefreshKey, setStatsRefreshKey] = useState(0)
+  const [projectsRefreshKey, setProjectsRefreshKey] = useState(0)
 
-  const [lastUpdated, setLastUpdated] =
-    useState(null)
+  const loading = statsLoading || projectsLoading
 
-  const [statsRefreshKey, setStatsRefreshKey] =
-    useState(0)
-
-  const [
-    projectsRefreshKey,
-    setProjectsRefreshKey,
-  ] = useState(0)
-
-  const loading =
-    statsLoading || projectsLoading
-
-  /* Load Dashboard Statistics */
+  /* ========================================
+     Load Dashboard Statistics
+  ======================================== */
 
   useEffect(() => {
     let active = true
@@ -147,7 +132,9 @@ export default function Dashboard() {
     }
   }, [statsRefreshKey])
 
-  /* Load Recent Projects */
+  /* ========================================
+     Load Recent Projects
+  ======================================== */
 
   useEffect(() => {
     let active = true
@@ -187,12 +174,16 @@ export default function Dashboard() {
     }
   }, [projectsRefreshKey])
 
-  /* Refresh Actions */
+  /* ========================================
+     Refresh Actions
+  ======================================== */
 
   function handleRefresh() {
     if (loading) return
 
-    setStatsRefreshKey((previous) => previous + 1)
+    setStatsRefreshKey(
+      (previous) => previous + 1
+    )
 
     setProjectsRefreshKey(
       (previous) => previous + 1
@@ -202,11 +193,12 @@ export default function Dashboard() {
   function retryStats() {
     if (statsLoading) return
 
-    setStatsRefreshKey((previous) => previous + 1)
+    setStatsRefreshKey(
+      (previous) => previous + 1
+    )
   }
 
   function retryProjects() {
-
     if (projectsLoading) return
 
     setProjectsRefreshKey(
@@ -214,58 +206,41 @@ export default function Dashboard() {
     )
   }
 
-
-  async function testSessionRefresh() {
-    const { error } = await supabase.auth.refreshSession()
-
-    if (error) {
-      console.error('Session refresh failed:', error)
-      return
-    }
-
-    console.info('Session refreshed successfully')
-  }
-
+  /* ========================================
+     Dashboard Layout
+  ======================================== */
 
   return (
     <div className="space-y-6">
 
       {/* Page Header */}
 
-
       <PageHeader
         title="Overview"
-        description="Monitor and manage your portfolio."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              onClick={testSessionRefresh}
-            >
-              Test session refresh
-            </Button>
-
-            <Button
-              variant="outline"
-              icon={RefreshCw}
-              loading={loading}
-              onClick={handleRefresh}
-            >
-              Refresh
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            icon={RefreshCw}
+            loading={loading}
+            onClick={handleRefresh}
+          >
+            Refresh
+          </Button>
         }
       />
-
 
       {/* Statistics Error */}
 
       {statsError && (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-panel border border-danger/20 bg-danger-light p-4 sm:flex-row sm:items-center"
+          className="
+            flex flex-col gap-3
+            rounded-panel border border-danger/20
+            bg-danger-light p-4
+            sm:flex-row sm:items-center
+          "
         >
-
           <AlertCircle
             size={20}
             className="shrink-0 text-danger"
@@ -300,14 +275,20 @@ export default function Dashboard() {
 
       <section aria-label="Portfolio statistics">
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        <div
+          className="
+            grid grid-cols-1 gap-4
+            sm:grid-cols-2
+            xl:grid-cols-3
+            2xl:grid-cols-6
+          "
+        >
 
           {statistics.map((item) => (
             <StatCard
               key={item.key}
               title={item.title}
               value={stats?.[item.key]}
-              description={item.description}
               icon={item.icon}
               loading={
                 statsLoading && item.available
@@ -321,13 +302,22 @@ export default function Dashboard() {
 
       {/* Dashboard Content */}
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-5">
+      <div
+        className="
+          grid grid-cols-1 items-start gap-6
+          xl:grid-cols-5
+        "
+      >
+
+        {/* Quick Actions */}
 
         <div className="min-w-0 xl:col-span-2">
 
           <QuickActions />
 
         </div>
+
+        {/* Recent Projects */}
 
         <div className="min-w-0 xl:col-span-3">
 
@@ -348,7 +338,14 @@ export default function Dashboard() {
 
       {/* Database Status */}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+      <div
+        className="
+          glass-panel
+          flex flex-wrap items-center
+          justify-between gap-3
+          px-4 py-3 text-xs text-muted
+        "
+      >
 
         <div className="flex items-center gap-2">
 

@@ -10,7 +10,7 @@ export default function ProtectedRoute() {
     return (
       <main
         role="status"
-        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50"
+        className="flex min-h-screen flex-col items-center justify-center gap-4 admin-glass-background"
       >
         <LoaderCircle
           size={28}

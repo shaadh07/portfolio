@@ -27,11 +27,10 @@ export default function ProjectFormActions({
   return (
     <div
       className="
-        sticky bottom-0 z-20
+        glass-panel
+        sticky bottom-3 z-20
         rounded-panel
-        border border-border
-        bg-surface
-        p-4 shadow-panel
+        p-4 shadow-dropdown
         sm:px-5
       "
     >

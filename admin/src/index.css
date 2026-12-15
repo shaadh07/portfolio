@@ -1,5 +1,24 @@
-
 @import "tailwindcss";
+
+/* ========================================
+   FONT CONFIGURATION
+======================================== */
+
+@font-face {
+  font-family: "Neoteric";
+  src: local("Neoteric Regular"), local("Neoteric");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neoteric";
+  src: local("Neoteric Bold");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 
 /* ========================================
    PORTFOLIO STUDIO — DESIGN SYSTEM
@@ -8,25 +27,26 @@
 @theme {
   /* Typography */
 
-  --font-sans: "Inter", system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Neoteric", "Inter", system-ui,
+    -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
 
   /* Core Colors */
 
-  --color-primary: #171717;
-  --color-primary-hover: #262626;
+  --color-primary: #262626;
+  --color-primary-hover: #404040;
   --color-primary-foreground: #ffffff;
 
-  --color-background: #f8fafc;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
+  --color-background: #e7e8ea;
+  --color-surface: rgb(255 255 255 / 0.72);
+  --color-surface-muted: rgb(112 115 122 / 0.11);
 
-  --color-border: #e5e7eb;
-  --color-border-strong: #d4d4d4;
+  --color-border: rgb(103 107 115 / 0.25);
+  --color-border-strong: #a3a5aa;
 
   --color-foreground: #171717;
   --color-secondary: #525252;
-  --color-muted: #737373;
+  --color-muted: #606268;
 
   /* Semantic Colors */
 
@@ -49,17 +69,17 @@
 
   /* Border Radius */
 
-  --radius-control: 0.5rem;
-  --radius-panel: 0.75rem;
+  --radius-control: 0.625rem;
+  --radius-panel: 1rem;
   --radius-dialog: 1rem;
 
   /* Shadows */
 
   --shadow-panel:
-    0 1px 2px 0 rgb(0 0 0 / 0.04);
+    0 8px 24px rgb(32 32 32 / 0.055);
 
   --shadow-dropdown:
-    0 4px 12px rgb(0 0 0 / 0.08);
+    0 8px 24px rgb(32 32 32 / 0.12);
 
   --shadow-dialog:
     0 20px 40px rgb(0 0 0 / 0.12);
@@ -120,7 +140,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-info);
+    outline: 2px solid var(--color-primary);
     outline-offset: 3px;
   }
 
@@ -165,5 +185,143 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* ========================================
+   GLASSMORPHISM — REUSABLE COMPONENTS
+======================================== */
+
+@layer components {
+
+  /* Silver Gradient Background */
+
+  .admin-glass-background {
+    background-color: var(--color-background);
+
+    background-image:
+      radial-gradient(
+        ellipse at 90% 5%,
+        #ffffff 0%,
+        transparent 43%
+      ),
+      radial-gradient(
+        ellipse at 8% 80%,
+        #bfc1c6 0%,
+        transparent 54%
+      ),
+      linear-gradient(
+        135deg,
+        #d5d6d9 0%,
+        #eff0f1 53%,
+        #c8c9ce 100%
+      );
+
+    background-attachment: fixed;
+  }
+
+  /* Glass Surfaces — Solid Fallback */
+
+  .glass-panel,
+  .glass-sidebar,
+  .glass-topbar,
+  .glass-dialog,
+  .glass-popover {
+    background-color: #f6f6f7;
+    border-color: rgb(255 255 255 / 0.75);
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* Glass Panel */
+
+  .glass-panel {
+    border: 1px solid rgb(255 255 255 / 0.75);
+    border-radius: var(--radius-panel);
+  }
+
+  /* Glass Sidebar */
+
+  .glass-sidebar {
+    border: 1px solid rgb(255 255 255 / 0.75);
+    border-radius: var(--radius-panel);
+  }
+
+  /* Glass Topbar */
+
+  .glass-topbar {
+    border-bottom-color: rgb(255 255 255 / 0.8);
+  }
+
+  /* Glass Dialogs and Popovers */
+
+  .glass-dialog,
+  .glass-popover {
+    box-shadow: var(--shadow-dialog);
+  }
+
+  /* Glass Input Fields */
+
+  .glass-input {
+    background-color: rgb(255 255 255 / 0.70);
+    border-color: var(--color-border);
+  }
+
+  .glass-input:focus {
+    border-color: var(--color-primary);
+  }
+
+  /* Dialog and Mobile Menu Backdrop */
+
+  .glass-modal::backdrop,
+  .glass-mobile-menu::backdrop {
+    background-color: rgb(24 24 27 / 0.38);
+
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+
+  /* Frosted Glass Effect */
+
+  @supports (
+    (backdrop-filter: blur(1px)) or
+    (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .glass-panel,
+    .glass-sidebar,
+    .glass-topbar {
+      background-color: rgb(255 255 255 / 0.46);
+
+      -webkit-backdrop-filter:
+        blur(20px) saturate(120%);
+
+      backdrop-filter:
+        blur(20px) saturate(120%);
+    }
+
+    .glass-dialog,
+    .glass-popover {
+      background-color: rgb(248 249 250 / 0.94);
+
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+    }
+  }
+}
+
+/* ========================================
+   REDUCED TRANSPARENCY
+======================================== */
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  .glass-sidebar,
+  .glass-topbar,
+  .glass-dialog,
+  .glass-popover,
+  .glass-input {
+    background-color: #f7f7f8;
+
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

@@ -32,7 +32,7 @@ export default function ProjectTable({
         <thead
           className="
             border-b border-border
-            bg-surface-muted
+            bg-white/40
           "
         >
           <tr>
@@ -63,7 +63,7 @@ export default function ProjectTable({
               key={project.id}
               className="
                 transition-colors
-                hover:bg-surface-muted/50
+                hover:bg-white/40
               "
             >
               {/* Project information */}

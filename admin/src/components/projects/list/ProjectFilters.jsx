@@ -21,13 +21,13 @@ const selectClassName = `
   h-10 w-full
   rounded-control
   border border-border
-  bg-surface px-3
+  glass-input px-3
   text-sm text-foreground
   outline-none
   transition-colors
-  focus:border-info
+  focus:border-primary
   focus:ring-2
-  focus:ring-info/10
+  focus:ring-primary/15
 `
 
 /* ==========================================
@@ -100,13 +100,14 @@ export default function ProjectFilters({
               className="
                 h-10 w-full rounded-control
                 border border-border
-                bg-surface pl-10 pr-10
+                glass-input pl-10 pr-10
                 text-sm text-foreground
                 outline-none
                 placeholder:text-muted
-                focus:border-info
+                transition-colors
+                focus:border-primary
                 focus:ring-2
-                focus:ring-info/10
+                focus:ring-primary/15
               "
             />
 

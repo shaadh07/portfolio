@@ -17,12 +17,12 @@ export default function PageHeader({
     >
       <div className="min-w-0">
 
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[32px]">
           {title}
         </h1>
 
         {description && (
-          <p className="mt-1.5 text-sm text-muted">
+          <p className="mt-2 text-sm leading-relaxed text-muted">
             {description}
           </p>
         )}

@@ -64,9 +64,8 @@ export default function Modal({
         'fixed inset-0 m-auto',
         'max-h-[90dvh] w-[calc(100%-2rem)]',
         'overflow-y-auto rounded-dialog',
-        'border border-border bg-surface',
+        'glass-dialog glass-modal border border-white/70',
         'p-0 text-foreground shadow-dialog',
-        'backdrop:bg-black/40',
         sizes[size],
         className
       )}
@@ -97,7 +96,7 @@ export default function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-control p-2 text-muted hover:bg-surface-muted"
+            className="rounded-control p-2 text-muted transition-colors hover:bg-white/80 hover:text-foreground"
           >
             <X size={18} />
           </button>

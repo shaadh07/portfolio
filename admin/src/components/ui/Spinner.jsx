@@ -20,13 +20,13 @@ export default function Spinner({
       role="status"
       className={cn(
         'flex items-center justify-center gap-3',
-        fullPage && 'min-h-screen flex-col',
+        fullPage && 'min-h-screen flex-col admin-glass-background',
         className
       )}
     >
       <LoaderCircle
         size={sizes[size] || sizes.md}
-        className="animate-spin text-muted"
+        className="animate-spin text-primary"
         aria-hidden="true"
       />
 

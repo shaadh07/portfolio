@@ -59,10 +59,10 @@ export default function Input({
           aria-describedby={descriptionIds || undefined}
           className={cn(
             'h-10 w-full rounded-control border',
-            'bg-surface px-3 text-sm text-foreground',
+            'glass-input px-3 text-sm text-foreground',
             'placeholder:text-muted',
             'transition-colors',
-            'focus:border-info focus:outline-none',
+            'focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none transition-colors',
             'focus:ring-2 focus:ring-info/20',
             'disabled:cursor-not-allowed disabled:opacity-50',
             error ? 'border-danger' : 'border-border',

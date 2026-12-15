@@ -40,11 +40,11 @@ import {
 } from '../services/analyticsService'
 
 const COLORS = [
-  '#2563eb',
-  '#16a34a',
-  '#d97706',
-  '#7c3aed',
-  '#64748b',
+  '#262626',
+  '#525252',
+  '#737373',
+  '#A3A3A3',
+  '#D4D4D4',
 ]
 
 function Breakdown({ title, data }) {
@@ -76,7 +76,7 @@ function Breakdown({ title, data }) {
 
               <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
                 <div
-                  className="h-full rounded-full bg-info"
+                  className="h-full rounded-full bg-primary"
                   style={{
                     width: `${item.value / total * 100}%`,
                   }}
@@ -172,7 +172,7 @@ export default function Analytics() {
               onChange={event =>
                 setDays(Number(event.target.value))
               }
-              className="h-10 rounded-control border border-border bg-surface px-3 text-sm"
+              className="h-10 rounded-control glass-input border border-border px-3 text-sm outline-none focus:ring-2 focus:ring-primary/15"
             >
               <option value={7}>Last 7 days</option>
               <option value={30}>Last 30 days</option>

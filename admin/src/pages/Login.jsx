@@ -48,7 +48,7 @@ export default function Login() {
     return (
       <main
         role="status"
-        className="flex min-h-screen items-center justify-center bg-slate-50"
+        className="flex min-h-screen items-center justify-center admin-glass-background"
       >
         <LoaderCircle
           size={28}
@@ -68,7 +68,7 @@ export default function Login() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-5 py-10">
+    <main className="flex min-h-screen flex-col items-center justify-center admin-glass-background px-5 py-10">
 
       {/* Brand */}
 
@@ -86,21 +86,15 @@ export default function Login() {
 
       {/* Login Card */}
 
-      <section className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+      <section className="glass-panel w-full max-w-md rounded-2xl p-6 shadow-dropdown sm:p-8">
 
         {/* Heading */}
 
-        <div className="mb-8">
-
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">
-            Welcome back
-          </h1>
-
-          <p className="mt-2 text-sm text-neutral-500">
-            Sign in to manage your portfolio.
-          </p>
-
-        </div>
+      <div className="mb-6">
+        <h1 className="text-xl font-bold tracking-tight text-foreground">
+          Sign in
+        </h1>
+      </div>
 
         {/* Error Message */}
 
@@ -155,7 +149,7 @@ export default function Login() {
                 }
                 required
                 disabled={submitting}
-                className="w-full rounded-lg border border-neutral-300 bg-white py-3 pl-10 pr-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-60"
+                className="w-full rounded-lg glass-input border border-border py-3 pl-10 pr-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-60"
               />
 
             </div>
@@ -192,7 +186,7 @@ export default function Login() {
                 }
                 required
                 disabled={submitting}
-                className="w-full rounded-lg border border-neutral-300 bg-white py-3 pl-10 pr-12 text-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-60"
+                className="w-full rounded-lg glass-input border border-border py-3 pl-10 pr-12 text-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-60"
               />
 
               <button

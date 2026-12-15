@@ -20,11 +20,11 @@ export default function EmptyState({
         className
       )}
     >
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-panel bg-surface-muted">
+      <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-panel border border-white/70 bg-white/40 shadow-panel">
 
         <Icon
           size={26}
-          className="text-muted"
+          className="text-secondary"
           aria-hidden="true"
         />
 

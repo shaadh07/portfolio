@@ -14,10 +14,10 @@ export default function ProjectCard({
   return (
     <article
       className="
-        min-w-0 rounded-panel
-        border border-border
-        bg-surface p-4
-        shadow-panel
+        glass-panel
+        min-w-0 rounded-panel p-4
+        transition-shadow duration-300
+        hover:shadow-dropdown
       "
     >
       {/* Project information */}

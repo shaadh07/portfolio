@@ -10,8 +10,7 @@ export default function Card({
     <div
       {...props}
       className={cn(
-        'rounded-panel border border-border',
-        'bg-surface shadow-panel',
+        'glass-panel rounded-panel',
         className
       )}
     >

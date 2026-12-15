@@ -67,7 +67,8 @@ export default function PublishingSettings({
                 flex h-10 w-10 shrink-0
                 items-center justify-center
                 rounded-control
-                bg-surface-muted
+                border border-white/60
+                bg-white/40
               "
             >
               <Globe
@@ -192,7 +193,8 @@ export default function PublishingSettings({
           className="
             flex items-start gap-3
             rounded-control
-            bg-surface-muted p-3
+            border border-white/60
+            bg-white/25 p-3
           "
         >
           <Info

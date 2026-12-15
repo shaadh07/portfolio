@@ -114,19 +114,19 @@ export default function ProjectContentSection({
             className={`
               block min-h-36 w-full
               resize-y rounded-control
-              border bg-surface
+              glass-input border
               px-3 py-3 text-sm
               leading-relaxed
               text-foreground
               outline-none
               transition-colors
               placeholder:text-muted
-              focus:ring-2 focus:ring-info/10
+              focus:ring-2
               disabled:opacity-50
               ${
                 error
-                  ? 'border-danger'
-                  : 'border-border focus:border-info'
+                  ? 'border-danger focus:border-danger focus:ring-danger/15'
+                  : 'border-border focus:border-primary focus:ring-primary/15'
               }
             `}
           />

@@ -43,11 +43,11 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh admin-glass-background">
 
       {/* Desktop Sidebar */}
 
-      <div className="fixed inset-y-0 left-0 z-40 hidden w-sidebar lg:block">
+      <div className="fixed inset-y-0 left-0 z-40 hidden w-sidebar p-3 lg:block">
         <Sidebar />
       </div>
 

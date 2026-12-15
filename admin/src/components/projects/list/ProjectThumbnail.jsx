@@ -22,7 +22,7 @@ export default function ProjectThumbnail({
         'relative flex h-12 w-16 shrink-0',
         'items-center justify-center',
         'overflow-hidden rounded-control',
-        'border border-border bg-surface-muted',
+        'border border-white/70 bg-white/40',
         className
       )}
     >
@@ -38,7 +38,7 @@ export default function ProjectThumbnail({
       ) : (
         <ImageIcon
           size={20}
-          className="text-muted"
+          className="text-secondary"
           aria-hidden="true"
         />
       )}

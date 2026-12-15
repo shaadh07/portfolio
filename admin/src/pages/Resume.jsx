@@ -114,7 +114,7 @@ export default function Resume() {
           ) : resume ? (
             <div className="space-y-5">
               <div className="flex items-center gap-4">
-                <div className="rounded-panel bg-surface-muted p-4">
+                <div className="rounded-panel border border-white/60 bg-white/40 p-4">
                   <FileText size={32} />
                 </div>
 
@@ -179,7 +179,7 @@ export default function Resume() {
           >
             <label
               htmlFor="resume-file"
-              className="flex cursor-pointer flex-col items-center gap-3 rounded-panel border-2 border-dashed border-border p-10 text-center hover:bg-surface-muted"
+              className="flex cursor-pointer flex-col items-center gap-3 rounded-panel border-2 border-dashed border-border bg-white/25 p-10 text-center transition-colors duration-300 hover:border-primary/40 hover:bg-white/60"
             >
               <Upload size={32} className="text-muted" />
 

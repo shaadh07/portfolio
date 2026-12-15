@@ -196,7 +196,7 @@ export default function ProjectActions({
     flex w-full items-center gap-3
     rounded-control px-3 py-2
     text-left text-sm
-    hover:bg-surface-muted
+    hover:bg-black/5
     disabled:cursor-not-allowed
     disabled:opacity-50
   `
@@ -245,8 +245,9 @@ export default function ProjectActions({
               className="
                 fixed z-[101]
                 overflow-y-auto
-                rounded-panel border border-border
-                bg-surface p-1 shadow-lg
+                glass-popover
+                rounded-panel border border-white/70
+                p-1
               "
             >
               {project.is_published ? (

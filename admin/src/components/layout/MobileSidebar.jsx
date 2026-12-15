@@ -58,16 +58,15 @@ export default function MobileSidebar({
         fixed inset-y-0 left-0 right-auto
         m-0 h-dvh max-h-none
         w-[calc(100%-3rem)] max-w-64
-        overflow-visible border-0
+        glass-mobile-menu overflow-visible border-0
         bg-transparent p-0
-        backdrop:bg-black/40
         lg:hidden
       "
     >
       <div className="relative h-full w-full">
 
         <Sidebar
-          className="max-w-full"
+          className="max-w-full rounded-none"
           onNavigate={onClose}
         />
 

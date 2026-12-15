@@ -62,15 +62,15 @@ function SelectField({
         }
         className={`
           h-10 w-full rounded-control
-          border bg-surface px-3
+          glass-input border px-3
           text-sm text-foreground
           outline-none transition-colors
-          focus:ring-2 focus:ring-info/10
+          focus:ring-2
           disabled:opacity-50
           ${
             error
-              ? 'border-danger'
-              : 'border-border focus:border-info'
+              ? 'border-danger focus:border-danger focus:ring-danger/15'
+              : 'border-border focus:border-primary focus:ring-primary/15'
           }
         `}
       >

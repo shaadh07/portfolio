@@ -34,7 +34,7 @@ function ProjectThumbnail({ src, title }) {
 
   if (!src || failed) {
     return (
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-surface-muted text-muted">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control border border-white/60 bg-white/40 text-secondary">
 
         <FolderKanban
           size={21}
@@ -52,7 +52,7 @@ function ProjectThumbnail({ src, title }) {
       alt={`${title} cover`}
       loading="lazy"
       onError={() => setFailed(true)}
-      className="h-12 w-12 shrink-0 rounded-control border border-border object-cover"
+      className="h-12 w-12 shrink-0 rounded-control border border-white/70 object-cover"
     />
   )
 }
@@ -252,7 +252,7 @@ export default function RecentProjects({
                     items-center justify-center
                     rounded-control text-muted
                     transition-colors
-                    hover:bg-surface-muted
+                    hover:bg-white/70
                     hover:text-foreground
                   "
                 >

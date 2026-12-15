@@ -9,12 +9,11 @@ import {
   Menu,
   ChevronRight,
   ExternalLink,
-  User,
 } from 'lucide-react'
 
 import { ROUTES } from '../../constants/routes'
 import { navigation } from '../../config/navigation'
-import useAuth from '../../hooks/useAuth'
+import OwnerMenu from './OwnerMenu'
 
 const portfolioUrl =
   import.meta.env.VITE_PUBLIC_PORTFOLIO_URL
@@ -82,7 +81,7 @@ export default function Topbar({
   onMenuClick,
   mobileMenuOpen = false,
 }) {
-  const { user } = useAuth()
+
   const { pathname } = useLocation()
 
   const breadcrumbs = getBreadcrumbs(pathname)
@@ -91,7 +90,7 @@ export default function Topbar({
     breadcrumbs[breadcrumbs.length - 1]
 
   return (
-    <header className="sticky top-0 z-30 flex h-topbar shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-6">
+    <header className="glass-topbar sticky top-3 z-30 mx-3 mt-3 flex h-topbar shrink-0 items-center justify-between gap-3 rounded-panel border border-white/60 px-4 sm:px-6">
 
       {/* Left Section */}
 
@@ -187,7 +186,7 @@ export default function Topbar({
             rel="noopener noreferrer"
             aria-label="View public portfolio (opens in a new tab)"
             title="View portfolio"
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border bg-surface px-2.5 text-sm font-medium text-secondary transition-colors hover:bg-surface-muted hover:text-foreground sm:px-3"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-white/60 bg-white/40 px-2.5 text-sm font-medium text-secondary transition-colors hover:bg-white/70 hover:text-foreground sm:px-3"
           >
 
             <ExternalLink
@@ -209,33 +208,9 @@ export default function Topbar({
 
         {/* Owner Account */}
 
-        <div
-          title={user?.email || 'Administrator'}
-          className="flex items-center gap-3"
-        >
+        {/* Owner Account */}
 
-          <div className="hidden text-right xl:block">
-
-            <p className="text-xs font-medium text-foreground">
-              Owner
-            </p>
-
-            <p className="text-[11px] text-muted">
-              Administrator
-            </p>
-
-          </div>
-
-          <div
-            role="img"
-            aria-label="Owner account"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-muted text-secondary"
-          >
-            <User size={18} aria-hidden="true" />
-          </div>
-
-        </div>
-
+        <OwnerMenu placement="topbar" />
       </div>
 
     </header>

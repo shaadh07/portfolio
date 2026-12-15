@@ -70,16 +70,18 @@ export default function QuickActions() {
                 to={action.path}
                 className="
                   group flex flex-col gap-3
-                  rounded-panel border border-border
-                  bg-surface p-4 transition-colors
-                  hover:border-border-strong
-                  hover:bg-surface-muted
+                  rounded-panel border border-white/60
+                  bg-white/25 p-4
+                  transition-all duration-300
+                  hover:border-white/90
+                  hover:bg-white/60
+                  hover:shadow-panel
                 "
               >
 
                 <div className="flex items-center justify-between">
 
-                  <div className="flex h-10 w-10 items-center justify-center rounded-control bg-surface-muted text-secondary">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-control border border-white/60 bg-white/40 text-secondary">
 
                     <Icon
                       size={20}

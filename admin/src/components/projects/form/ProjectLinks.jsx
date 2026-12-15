@@ -102,7 +102,7 @@ export default function ProjectLinks({
               className="
                 mt-2 inline-flex items-center
                 gap-1.5 text-xs font-medium
-                text-info hover:underline
+                text-primary hover:underline
               "
             >
               <ExternalLink size={13} />
@@ -145,7 +145,8 @@ export default function ProjectLinks({
           className="
             flex items-start gap-3
             rounded-control
-            bg-surface-muted p-3
+            border border-white/60
+            bg-white/25 p-3
           "
         >
           <Info

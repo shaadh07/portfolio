@@ -1,49 +1,20 @@
-
-import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-
-import {
-  Layers,
-  LogOut,
-  User,
-  LoaderCircle,
-  AlertCircle,
-} from 'lucide-react'
+import { Layers } from 'lucide-react'
 
 import { navigation } from '../../config/navigation'
 import { ROUTES } from '../../constants/routes'
 import { cn } from '../../utils/cn'
-import useAuth from '../../hooks/useAuth'
+
 
 export default function Sidebar({
   className,
   onNavigate,
 }) {
-  const { user, logout } = useAuth()
-
-  const [signingOut, setSigningOut] = useState(false)
-  const [error, setError] = useState('')
-
-  async function handleLogout() {
-    if (signingOut) return
-
-    setSigningOut(true)
-    setError('')
-
-    try {
-      await logout()
-    } catch {
-      setError('Unable to sign out. Please try again.')
-    } finally {
-      setSigningOut(false)
-    }
-  }
-
   return (
     <aside
       className={cn(
-        'flex h-full w-sidebar shrink-0 flex-col',
-        'border-r border-border bg-surface',
+        'flex h-full w-full shrink-0 flex-col',
+        'glass-sidebar border',
         className
       )}
     >
@@ -58,7 +29,14 @@ export default function Sidebar({
           className="flex items-center gap-3"
         >
 
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-panel bg-primary text-primary-foreground">
+          <div
+            className="
+              flex h-10 w-10 shrink-0
+              items-center justify-center
+              rounded-panel bg-primary
+              text-primary-foreground
+            "
+          >
             <Layers size={22} aria-hidden="true" />
           </div>
 
@@ -109,8 +87,8 @@ export default function Sidebar({
                         'rounded-control px-3 py-2.5',
                         'text-sm font-medium transition-colors',
                         isActive
-                          ? 'bg-surface-muted text-foreground'
-                          : 'text-secondary hover:bg-surface-muted hover:text-foreground'
+                          ? 'bg-white/70 text-foreground shadow-panel'
+                          : 'text-secondary hover:bg-white/30 hover:text-foreground'
                       )
                     }
                   >
@@ -134,6 +112,7 @@ export default function Sidebar({
                             className="h-5 w-0.5 rounded-full bg-primary"
                           />
                         )}
+
                       </>
                     )}
 
@@ -147,72 +126,6 @@ export default function Sidebar({
         ))}
 
       </nav>
-
-      {/* Owner Account */}
-
-      <div className="shrink-0 border-t border-border p-4">
-
-        {error && (
-          <div
-            role="alert"
-            className="mb-3 flex items-start gap-2 rounded-control bg-danger-light p-3 text-xs text-danger"
-          >
-            <AlertCircle
-              size={15}
-              className="shrink-0"
-              aria-hidden="true"
-            />
-
-            <span>{error}</span>
-          </div>
-        )}
-
-        <div className="flex items-center gap-3">
-
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-secondary">
-            <User size={19} aria-hidden="true" />
-          </div>
-
-          <div className="min-w-0 flex-1">
-
-            <p className="text-sm font-medium text-foreground">
-              Owner
-            </p>
-
-            <p
-              title={user?.email}
-              className="truncate text-xs text-muted"
-            >
-              {user?.email || 'Administrator'}
-            </p>
-
-          </div>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={signingOut}
-            aria-label="Sign out"
-            aria-busy={signingOut}
-            title="Sign out"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:opacity-50"
-          >
-
-            {signingOut ? (
-              <LoaderCircle
-                size={18}
-                className="animate-spin"
-                aria-hidden="true"
-              />
-            ) : (
-              <LogOut size={18} aria-hidden="true" />
-            )}
-
-          </button>
-
-        </div>
-
-      </div>
 
     </aside>
   )

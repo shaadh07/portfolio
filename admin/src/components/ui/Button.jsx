@@ -4,13 +4,13 @@ import { cn } from '../../utils/cn'
 
 const variants = {
   primary:
-    'bg-primary text-primary-foreground hover:bg-primary-hover',
+    'bg-primary text-primary-foreground shadow-panel hover:bg-primary-hover',
 
   secondary:
-    'bg-surface-muted text-foreground hover:bg-slate-200',
+    'border border-white/50 bg-white/40 text-foreground hover:bg-white/70',
 
   outline:
-    'border border-border bg-surface text-foreground hover:bg-surface-muted',
+    'border border-border bg-white/25 text-foreground hover:bg-white/60',
 
   ghost:
     'text-secondary hover:bg-surface-muted hover:text-foreground',

@@ -171,14 +171,16 @@ export default function ProjectForm({
               }
               className={`
                 w-full resize-y rounded-control
-                border bg-surface p-3 text-sm
-                outline-none
-                focus:ring-2 focus:ring-info/20
+                glass-input border p-3 text-sm
+                leading-relaxed text-foreground
+                outline-none transition-colors
+                placeholder:text-muted
+                focus:ring-2
                 disabled:opacity-50
                 ${
                   errors.overview_description
-                    ? 'border-danger'
-                    : 'border-border'
+                    ? 'border-danger focus:border-danger focus:ring-danger/15'
+                    : 'border-border focus:border-primary focus:ring-primary/15'
                 }
               `}
             />
