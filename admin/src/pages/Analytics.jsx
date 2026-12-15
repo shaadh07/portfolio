@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 
 import {
@@ -13,24 +12,23 @@ import {
 
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  ComposedChart,
+  Bar,
+  Line,
   CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
-  Legend,
-  PieChart,
-  Pie,
-  Cell,
 } from 'recharts'
 
 import PageHeader from '../components/ui/PageHeader'
 import Button from '../components/ui/Button'
+
 import Card, {
   CardHeader,
   CardContent,
 } from '../components/ui/Card'
+
 import Spinner from '../components/ui/Spinner'
 import StatCard from '../components/dashboard/StatCard'
 
@@ -39,13 +37,235 @@ import {
   summarizeAnalytics,
 } from '../services/analyticsService'
 
-const COLORS = [
-  '#262626',
-  '#525252',
-  '#737373',
-  '#A3A3A3',
-  '#D4D4D4',
-]
+/* ==========================================
+   Chart Configuration
+========================================== */
+
+const COLORS = {
+  views: '#262626',
+  visitors: '#8A8A8A',
+  grid: '#D4D4D4',
+  text: '#606268',
+}
+
+const numberFormatter = new Intl.NumberFormat('en-IN')
+
+function formatChartDate(value, detailed = false) {
+  const date = new Date(`${value}T00:00:00`)
+
+  if (Number.isNaN(date.getTime())) {
+    return value
+  }
+
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    ...(detailed ? { year: 'numeric' } : {}),
+  })
+}
+
+/* ==========================================
+   Chart Legend
+========================================== */
+
+function TrafficLegend() {
+  return (
+    <div className="flex flex-wrap items-center gap-5">
+
+      <div className="flex items-center gap-2">
+        <span
+          className="h-3 w-3 rounded-sm"
+          style={{ backgroundColor: COLORS.views }}
+        />
+
+        <span className="text-xs text-secondary">
+          Page views
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span
+          className="h-3 w-3 rounded-sm"
+          style={{ backgroundColor: COLORS.visitors }}
+        />
+
+        <span className="text-xs text-secondary">
+          Unique sessions
+        </span>
+      </div>
+
+    </div>
+  )
+}
+
+/* ==========================================
+   Traffic Chart
+========================================== */
+
+function TrafficChart({ data, days }) {
+  const useBars = days <= 7
+
+  return (
+    <Card>
+
+      <CardHeader>
+        <h2 className="font-semibold text-foreground">
+          Daily traffic
+        </h2>
+
+        <p className="mt-1 text-xs text-muted">
+          Last {days} days
+        </p>
+      </CardHeader>
+
+      <CardContent>
+
+        <TrafficLegend />
+
+        <div className="mt-6 h-72 min-w-0 sm:h-80">
+
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
+          >
+            <ComposedChart
+              data={data}
+              margin={{
+                top: 15,
+                right: 10,
+                bottom: 5,
+                left: 0,
+              }}
+              barGap={4}
+              barCategoryGap="20%"
+            >
+
+              <CartesianGrid
+                stroke={COLORS.grid}
+                strokeDasharray="3 3"
+                vertical={false}
+              />
+
+              <XAxis
+                dataKey="date"
+                tickFormatter={value =>
+                  formatChartDate(value)
+                }
+                tick={{
+                  fontSize: 11,
+                  fill: COLORS.text,
+                }}
+                minTickGap={18}
+                interval="preserveStartEnd"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={10}
+              />
+
+              <YAxis
+                allowDecimals={false}
+                domain={[0, 'auto']}
+                width={36}
+                tick={{
+                  fontSize: 11,
+                  fill: COLORS.text,
+                }}
+                tickLine={false}
+                axisLine={false}
+              />
+
+              <Tooltip
+                labelFormatter={value =>
+                  formatChartDate(value, true)
+                }
+                formatter={(value, name) => [
+                  numberFormatter.format(value),
+                  name,
+                ]}
+                cursor={{
+                  fill: 'rgba(0, 0, 0, 0.035)',
+                }}
+                contentStyle={{
+                  backgroundColor: '#F8F9FA',
+                  border: '1px solid #D4D4D4',
+                  borderRadius: '12px',
+                  fontSize: '12px',
+                  boxShadow:
+                    '0 8px 24px rgba(0,0,0,0.08)',
+                }}
+                labelStyle={{
+                  fontWeight: 600,
+                  color: COLORS.views,
+                  marginBottom: '6px',
+                }}
+              />
+
+              {useBars ? (
+                <>
+                  <Bar
+                    dataKey="views"
+                    name="Page views"
+                    fill={COLORS.views}
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={28}
+                    isAnimationActive={false}
+                  />
+
+                  <Bar
+                    dataKey="visitors"
+                    name="Unique sessions"
+                    fill={COLORS.visitors}
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={28}
+                    isAnimationActive={false}
+                  />
+                </>
+              ) : (
+                <>
+                  <Line
+                    type="linear"
+                    dataKey="views"
+                    name="Page views"
+                    stroke={COLORS.views}
+                    strokeWidth={2.5}
+                    dot={false}
+                    activeDot={{ r: 4 }}
+                    isAnimationActive={false}
+                  />
+
+                  <Line
+                    type="linear"
+                    dataKey="visitors"
+                    name="Unique sessions"
+                    stroke={COLORS.visitors}
+                    strokeWidth={2}
+                    strokeDasharray="5 4"
+                    dot={false}
+                    activeDot={{ r: 4 }}
+                    isAnimationActive={false}
+                  />
+                </>
+              )}
+
+            </ComposedChart>
+          </ResponsiveContainer>
+
+        </div>
+
+        <p className="mt-3 text-xs text-muted">
+          Page views include repeat visits.
+          Unique sessions count distinct browsing sessions.
+        </p>
+
+      </CardContent>
+
+    </Card>
+  )
+}
+
+/* ==========================================
+   Percentage Breakdown
+========================================== */
 
 function Breakdown({ title, data }) {
   const total = data.reduce(
@@ -55,47 +275,97 @@ function Breakdown({ title, data }) {
 
   return (
     <Card>
+
       <CardHeader>
-        <h2 className="font-semibold">{title}</h2>
+        <h2 className="font-semibold text-foreground">
+          {title}
+        </h2>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        {!data.length ? (
+      <CardContent className="space-y-5">
+
+        {!data.length || total === 0 ? (
           <p className="py-6 text-center text-sm text-muted">
             No activity recorded yet.
           </p>
         ) : (
-          data.slice(0, 10).map(item => (
-            <div key={item.name} className="space-y-2">
-              <div className="flex justify-between gap-3 text-sm">
-                <span className="break-all">{item.name}</span>
-                <span className="font-medium">
-                  {item.value}
-                </span>
-              </div>
+          data.slice(0, 10).map(item => {
+            const percentage =
+              (item.value / total) * 100
 
-              <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
+            return (
+              <div
+                key={item.name}
+                className="space-y-2"
+              >
+
                 <div
-                  className="h-full rounded-full bg-primary"
-                  style={{
-                    width: `${item.value / total * 100}%`,
-                  }}
-                />
+                  className="
+                    flex items-start
+                    justify-between gap-3 text-sm
+                  "
+                >
+                  <span
+                    className="
+                      min-w-0 break-words
+                      font-medium text-foreground
+                    "
+                  >
+                    {item.name}
+                  </span>
+
+                  <span
+                    className="
+                      shrink-0 tabular-nums
+                      text-secondary
+                    "
+                  >
+                    {numberFormatter.format(item.value)}
+                    {' · '}
+                    {percentage.toFixed(1)}%
+                  </span>
+                </div>
+
+                <div
+                  className="
+                    h-2 overflow-hidden
+                    rounded-full bg-surface-muted
+                  "
+                >
+                  <div
+                    className="
+                      h-full rounded-full
+                      bg-primary
+                    "
+                    style={{
+                      width: `${percentage}%`,
+                    }}
+                  />
+                </div>
+
               </div>
-            </div>
-          ))
+            )
+          })
         )}
+
       </CardContent>
+
     </Card>
   )
 }
 
+/* ==========================================
+   Analytics Page
+========================================== */
+
 export default function Analytics() {
-  const [days, setDays] = useState(30)
+  const [days, setDays] = useState(7)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
+
+  /* Load Analytics */
 
   useEffect(() => {
     let active = true
@@ -108,14 +378,20 @@ export default function Analytics() {
         const events = await getAnalytics(days)
 
         if (active) {
-          setData(summarizeAnalytics(events, days))
+          setData(
+            summarizeAnalytics(events, days)
+          )
         }
       } catch (err) {
         if (active) {
-          setError(err.message || 'Unable to load analytics.')
+          setError(
+            err.message || 'Unable to load analytics.'
+          )
         }
       } finally {
-        if (active) setLoading(false)
+        if (active) {
+          setLoading(false)
+        }
       }
     }
 
@@ -125,6 +401,8 @@ export default function Analytics() {
       active = false
     }
   }, [days, refreshKey])
+
+  /* Statistics */
 
   const stats = [
     {
@@ -159,20 +437,30 @@ export default function Analytics() {
     },
   ]
 
+  /* Page Layout */
+
   return (
     <div className="space-y-6">
+
+      {/* Page Header */}
+
       <PageHeader
         title="Analytics"
-        description="Monitor portfolio traffic and visitor engagement."
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+
             <select
               aria-label="Analytics date range"
               value={days}
               onChange={event =>
                 setDays(Number(event.target.value))
               }
-              className="h-10 rounded-control glass-input border border-border px-3 text-sm outline-none focus:ring-2 focus:ring-primary/15"
+              className="
+                glass-input h-10 rounded-control
+                border border-border px-3 text-sm
+                outline-none
+                focus:ring-2 focus:ring-primary/15
+              "
             >
               <option value={7}>Last 7 days</option>
               <option value={30}>Last 30 days</option>
@@ -189,18 +477,26 @@ export default function Analytics() {
             >
               Refresh
             </Button>
+
           </div>
         }
       />
 
+      {/* Error Message */}
+
       {error && (
         <p
           role="alert"
-          className="rounded-panel bg-danger-light p-4 text-sm text-danger"
+          className="
+            rounded-panel bg-danger-light
+            p-4 text-sm text-danger
+          "
         >
           {error}
         </p>
       )}
+
+      {/* Loading State */}
 
       {loading ? (
         <div className="flex justify-center py-16">
@@ -208,7 +504,15 @@ export default function Analytics() {
         </div>
       ) : !error && data && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
+          {/* Statistics */}
+
+          <div
+            className="
+              grid gap-4 sm:grid-cols-2
+              xl:grid-cols-3 2xl:grid-cols-6
+            "
+          >
             {stats.map(stat => (
               <StatCard
                 key={stat.title}
@@ -217,119 +521,47 @@ export default function Analytics() {
             ))}
           </div>
 
-          <Card>
-            <CardHeader>
-              <h2 className="font-semibold">
-                Visitor traffic
-              </h2>
+          {/* Traffic Chart */}
 
-              <p className="text-sm text-muted">
-                Daily page views and unique sessions
-              </p>
-            </CardHeader>
+          <TrafficChart
+            data={data.dailyTraffic}
+            days={days}
+          />
 
-            <CardContent>
-              <div className="h-80 min-w-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={data.dailyTraffic}>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      vertical={false}
-                    />
-
-                    <XAxis
-                      dataKey="date"
-                      tickFormatter={value => value.slice(5)}
-                      tick={{ fontSize: 12 }}
-                    />
-
-                    <YAxis allowDecimals={false} />
-
-                    <Tooltip />
-                    <Legend />
-
-                    <Area
-                      type="monotone"
-                      dataKey="views"
-                      name="Page views"
-                      stroke="#2563eb"
-                      fill="#2563eb"
-                      fillOpacity={0.12}
-                    />
-
-                    <Area
-                      type="monotone"
-                      dataKey="visitors"
-                      name="Unique sessions"
-                      stroke="#16a34a"
-                      fill="#16a34a"
-                      fillOpacity={0.08}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Visitor Breakdown */}
 
           <div className="grid gap-4 lg:grid-cols-2">
+
             <Breakdown
               title="Traffic sources"
               data={data.sources}
             />
 
-            <Card>
-              <CardHeader>
-                <h2 className="font-semibold">
-                  Device categories
-                </h2>
-              </CardHeader>
+            <Breakdown
+              title="Device categories"
+              data={data.devices}
+            />
 
-              <CardContent>
-                {data.devices.length ? (
-                  <div className="h-64 min-w-0">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={data.devices}
-                          dataKey="value"
-                          nameKey="name"
-                          innerRadius={55}
-                          outerRadius={85}
-                        >
-                          {data.devices.map((item, index) => (
-                            <Cell
-                              key={item.name}
-                              fill={COLORS[index % COLORS.length]}
-                            />
-                          ))}
-                        </Pie>
-
-                        <Tooltip />
-                        <Legend />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                ) : (
-                  <p className="py-6 text-center text-sm text-muted">
-                    No device data available.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
           </div>
+
+          {/* Most Clicked Projects */}
 
           <Breakdown
             title="Most clicked projects"
             data={data.popularProjects}
           />
 
+          {/* Analytics Information */}
+
           <p className="text-xs text-muted">
-            Privacy-conscious analytics. Unique sessions are
-            estimates, not individually identified visitors.
-            Device categories are based on viewport width.
+            Unique sessions are estimates, not individually
+            identified visitors. Device categories are
+            based on viewport width.
           </p>
+
         </>
       )}
+
     </div>
   )
 }
