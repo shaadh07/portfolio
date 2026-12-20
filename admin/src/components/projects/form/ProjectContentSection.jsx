@@ -14,7 +14,6 @@ export default function ProjectContentSection({
   title,
   description,
   headingField,
-  descriptionField,
   placeholder,
   values,
   errors = {},
@@ -47,9 +46,6 @@ export default function ProjectContentSection({
           {title}
         </h2>
 
-        <p className="mt-1 text-sm text-muted">
-          {description}
-        </p>
       </CardHeader>
 
       <CardContent className="space-y-5">

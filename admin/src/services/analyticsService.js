@@ -59,6 +59,88 @@ export function summarizeAnalytics(events, days = 30) {
     event => event.event_type === 'page_view'
   )
 
+  function summarizeVisitorSessions(events) {
+  const sessions = new Map()
+
+  const orderedEvents = [...events].sort(
+    (a, b) =>
+      new Date(a.created_at) - new Date(b.created_at)
+  )
+
+  orderedEvents.forEach(event => {
+    const id = event.session_id
+
+    if (!sessions.has(id)) {
+      sessions.set(id, {
+        id,
+        firstSeen: event.created_at,
+        lastSeen: event.created_at,
+        device: 'Unknown',
+        source: 'Unknown',
+        countryCode: null,
+        pageViews: 0,
+        projectClicks: 0,
+        resumeClicks: 0,
+        certificateClicks: 0,
+        activities: [],
+      })
+    }
+
+  const session = sessions.get(id)
+
+  session.lastSeen = event.created_at
+
+  if (
+    !session.countryCode &&
+    typeof event.country_code === 'string' &&
+    /^[A-Z]{2}$/.test(event.country_code) &&
+    event.country_code !== 'XX'
+  ) {
+    session.countryCode = event.country_code
+  }
+
+    switch (event.event_type) {
+      case 'page_view':
+        if (session.pageViews === 0) {
+          session.device =
+            event.device_type || 'Unknown'
+
+          session.source =
+            event.referrer || 'Direct'
+        }
+
+        session.pageViews++
+        break
+
+      case 'project_click':
+        session.projectClicks++
+        break
+
+      case 'resume_click':
+        session.resumeClicks++
+        break
+
+      case 'certificate_click':
+        session.certificateClicks++
+        break
+    }
+
+    session.activities.push({
+      type: event.event_type,
+      label: event.event_label,
+      path: event.page_path,
+      time: event.created_at,
+    })
+  })
+
+  return Array.from(sessions.values())
+    .filter(session => session.pageViews > 0)
+    .sort(
+      (a, b) =>
+        new Date(b.lastSeen) - new Date(a.lastSeen)
+    )
+}
+
   const projectClicks = events.filter(
     event => event.event_type === 'project_click'
   )
@@ -90,6 +172,8 @@ export function summarizeAnalytics(events, days = 30) {
   })
 
   return {
+    visitorSessions: summarizeVisitorSessions(events),
+
     totalViews: views.length,
 
     uniqueVisitors: new Set(

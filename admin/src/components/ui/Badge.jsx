@@ -1,13 +1,19 @@
-
 import { cn } from '../../utils/cn'
 
+/* Badge Variants */
+
 const variants = {
-  default: 'border border-white/50 bg-white/40 text-secondary',
-  success: 'border border-success/15 bg-success/10 text-success',
-  warning: 'border border-warning/15 bg-warning/10 text-warning',
-  danger: 'border border-danger/15 bg-danger/10 text-danger',
-  info: 'border border-info/15 bg-info/10 text-info',
-  outline: 'border border-border bg-white/25 text-secondary',
+  default: 'bg-white/5 text-secondary',
+
+  success: 'bg-success-light text-success',
+
+  warning: 'bg-warning-light text-warning',
+
+  danger: 'bg-danger-light text-danger',
+
+  info: 'bg-info-light text-info',
+
+  outline: 'border border-border text-secondary',
 }
 
 export default function Badge({
@@ -22,20 +28,28 @@ export default function Badge({
       {...props}
       className={cn(
         'inline-flex items-center gap-1.5',
-        'rounded-full px-2.5 py-1',
-        'text-xs font-medium',
+        'rounded-md px-2 py-1',
+        'whitespace-nowrap',
+        'text-[11px] font-semibold',
+
         variants[variant],
+
         className
       )}
     >
+
       {dot && (
         <span
           aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-current"
+          className="
+            h-1.5 w-1.5 shrink-0
+            rounded-full bg-current
+          "
         />
       )}
 
       {children}
+
     </span>
   )
 }

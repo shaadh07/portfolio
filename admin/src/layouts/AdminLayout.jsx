@@ -1,6 +1,11 @@
+import {
+  Suspense,
+  useEffect,
+  useState,
+} from 'react'
 
-import { Suspense, useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
+
 import Spinner from '../components/ui/Spinner'
 import Sidebar from '../components/layout/Sidebar'
 import Topbar from '../components/layout/Topbar'
@@ -43,11 +48,17 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-dvh admin-glass-background">
+    <div className="admin-glass-background min-h-dvh">
 
       {/* Desktop Sidebar */}
 
-      <div className="fixed inset-y-0 left-0 z-40 hidden w-sidebar p-3 lg:block">
+      <div
+        className="
+          fixed inset-y-0 left-0 z-40
+          hidden w-sidebar
+          p-3 lg:block
+        "
+      >
         <Sidebar />
       </div>
 
@@ -58,51 +69,70 @@ export default function AdminLayout() {
         onClose={closeMobileMenu}
       />
 
-      {/* Main Workspace */}
+      {/* Workspace */}
 
-      <div className="flex min-h-dvh min-w-0 flex-col lg:pl-sidebar">
+      <div
+        className="
+          flex min-h-dvh min-w-0
+          flex-col lg:pl-sidebar
+        "
+      >
 
-        <Topbar
-          onMenuClick={openMobileMenu}
-          mobileMenuOpen={mobileMenuOpen}
-        />
-
-        <main
-          id="main-content"
-          className="min-w-0 flex-1"
+        <div
+          className="
+            flex min-h-dvh min-w-0
+            flex-1 flex-col
+            px-3 pb-3 pt-3
+            sm:px-4
+            lg:pl-0 lg:pr-3
+          "
         >
-          <div className="mx-auto w-full max-w-screen-2xl p-4 sm:p-6 lg:p-8">
 
-            <Suspense
-              fallback={
-                <div className="flex min-h-[50vh] items-center justify-center">
-                  <Spinner label="Loading page..." />
-                </div>
-              }
+          {/* Topbar */}
+
+          <Topbar
+            onMenuClick={openMobileMenu}
+            mobileMenuOpen={mobileMenuOpen}
+          />
+
+          {/* Main Content */}
+
+          <main
+            id="main-content"
+            className="min-w-0 flex-1"
+          >
+
+            <div
+              className="
+                mx-auto w-full
+                max-w-screen-2xl
+                px-1 py-5
+                sm:px-3
+                lg:px-4 lg:py-6
+                2xl:px-5
+              "
             >
-              <Outlet />
-            </Suspense>
 
-          </div>
-        </main>
+              <Suspense
+                fallback={
+                  <div
+                    className="
+                      flex min-h-[50vh]
+                      items-center justify-center
+                    "
+                  >
+                    <Spinner label="Loading page..." />
+                  </div>
+                }
+              >
+                <Outlet />
+              </Suspense>
 
-        {/* Footer */}
+            </div>
 
-        <footer className="border-t border-border px-4 py-4 sm:px-6 lg:px-8">
+          </main>
 
-          <div className="mx-auto flex max-w-screen-2xl flex-col gap-1 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-
-            <span>
-              Portfolio Studio
-            </span>
-
-            <span>
-              Private administration workspace
-            </span>
-
-          </div>
-
-        </footer>
+        </div>
 
       </div>
 

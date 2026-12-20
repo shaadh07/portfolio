@@ -25,9 +25,7 @@ import {
   getRecentProjects,
 } from '../services/dashboardService'
 
-/* ==========================================
-   Dashboard Statistics
-========================================== */
+/* Dashboard Statistics */
 
 const statistics = [
   {
@@ -40,6 +38,7 @@ const statistics = [
     key: 'publishedProjects',
     title: 'Published projects',
     icon: Globe,
+    iconClassName: 'text-success',
     available: true,
   },
   {
@@ -52,46 +51,54 @@ const statistics = [
     key: 'featuredProjects',
     title: 'Featured projects',
     icon: Star,
+    iconClassName: 'text-warning',
     available: true,
   },
   {
     key: 'totalCertificates',
     title: 'Certificates',
     icon: Award,
+    iconClassName: 'text-chart-certificates',
     available: false,
   },
   {
     key: 'totalVisitors',
     title: 'Total visitors',
     icon: Users,
+    iconClassName: 'text-chart-visitors',
     available: false,
   },
 ]
 
-/* ==========================================
-   Dashboard Component
-========================================== */
-
 export default function Dashboard() {
   const [stats, setStats] = useState(null)
+
   const [projects, setProjects] = useState([])
 
-  const [statsLoading, setStatsLoading] = useState(true)
-  const [projectsLoading, setProjectsLoading] = useState(true)
+  const [statsLoading, setStatsLoading] =
+    useState(true)
 
-  const [statsError, setStatsError] = useState('')
-  const [projectsError, setProjectsError] = useState('')
+  const [projectsLoading, setProjectsLoading] =
+    useState(true)
 
-  const [lastUpdated, setLastUpdated] = useState(null)
+  const [statsError, setStatsError] =
+    useState('')
 
-  const [statsRefreshKey, setStatsRefreshKey] = useState(0)
-  const [projectsRefreshKey, setProjectsRefreshKey] = useState(0)
+  const [projectsError, setProjectsError] =
+    useState('')
+
+  const [lastUpdated, setLastUpdated] =
+    useState(null)
+
+  const [statsRefreshKey, setStatsRefreshKey] =
+    useState(0)
+
+  const [projectsRefreshKey, setProjectsRefreshKey] =
+    useState(0)
 
   const loading = statsLoading || projectsLoading
 
-  /* ========================================
-     Load Dashboard Statistics
-  ======================================== */
+  /* Load Dashboard Statistics */
 
   useEffect(() => {
     let active = true
@@ -132,9 +139,7 @@ export default function Dashboard() {
     }
   }, [statsRefreshKey])
 
-  /* ========================================
-     Load Recent Projects
-  ======================================== */
+  /* Load Recent Projects */
 
   useEffect(() => {
     let active = true
@@ -174,9 +179,7 @@ export default function Dashboard() {
     }
   }, [projectsRefreshKey])
 
-  /* ========================================
-     Refresh Actions
-  ======================================== */
+  /* Refresh Actions */
 
   function handleRefresh() {
     if (loading) return
@@ -206,12 +209,10 @@ export default function Dashboard() {
     )
   }
 
-  /* ========================================
-     Dashboard Layout
-  ======================================== */
+  /* Dashboard Layout */
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
 
       {/* Page Header */}
 
@@ -236,20 +237,22 @@ export default function Dashboard() {
           role="alert"
           className="
             flex flex-col gap-3
-            rounded-panel border border-danger/20
+            rounded-panel
+            border border-danger/20
             bg-danger-light p-4
             sm:flex-row sm:items-center
           "
         >
+
           <AlertCircle
-            size={20}
+            size={18}
             className="shrink-0 text-danger"
             aria-hidden="true"
           />
 
           <div className="flex-1">
 
-            <p className="text-sm font-medium text-danger">
+            <p className="text-sm font-semibold text-danger">
               Unable to retrieve statistics
             </p>
 
@@ -277,9 +280,8 @@ export default function Dashboard() {
 
         <div
           className="
-            grid grid-cols-1 gap-4
-            sm:grid-cols-2
-            xl:grid-cols-3
+            grid grid-cols-2 gap-3
+            sm:grid-cols-3
             2xl:grid-cols-6
           "
         >
@@ -290,6 +292,7 @@ export default function Dashboard() {
               title={item.title}
               value={stats?.[item.key]}
               icon={item.icon}
+              iconClassName={item.iconClassName}
               loading={
                 statsLoading && item.available
               }
@@ -300,14 +303,22 @@ export default function Dashboard() {
 
       </section>
 
-      {/* Dashboard Content */}
+      {/* Visitor Activity and Quick Actions */}
 
       <div
         className="
-          grid grid-cols-1 items-start gap-6
+          grid grid-cols-1 gap-4
           xl:grid-cols-5
+          xl:items-stretch
         "
       >
+
+        {/* Visitor Chart */}
+
+        <div className="min-w-0 xl:col-span-3">
+
+          <VisitorChart refreshKey={statsRefreshKey} />
+        </div>
 
         {/* Quick Actions */}
 
@@ -317,40 +328,36 @@ export default function Dashboard() {
 
         </div>
 
-        {/* Recent Projects */}
-
-        <div className="min-w-0 xl:col-span-3">
-
-          <RecentProjects
-            projects={projects}
-            loading={projectsLoading}
-            error={projectsError}
-            onRetry={retryProjects}
-          />
-
-        </div>
-
       </div>
 
-      {/* Visitor Activity */}
+      {/* Recent Projects */}
 
-      <VisitorChart />
+      <section className="min-w-0">
+
+        <RecentProjects
+          projects={projects}
+          loading={projectsLoading}
+          error={projectsError}
+          onRetry={retryProjects}
+        />
+
+      </section>
 
       {/* Database Status */}
 
       <div
         className="
-          glass-panel
           flex flex-wrap items-center
-          justify-between gap-3
-          px-4 py-3 text-xs text-muted
+          justify-between gap-2
+          px-1 py-2
+          text-[11px] text-muted
         "
       >
 
         <div className="flex items-center gap-2">
 
           <Database
-            size={14}
+            size={13}
             className={
               statsError || projectsError
                 ? 'text-danger'
@@ -365,15 +372,15 @@ export default function Dashboard() {
             {statsError || projectsError
               ? 'Some dashboard data is unavailable'
               : loading
-                ? 'Retrieving dashboard data...'
-                : 'Dashboard data retrieved from Supabase'}
+                ? 'Retrieving data...'
+                : 'Connected to Supabase'}
           </span>
 
         </div>
 
         {lastUpdated && (
           <span>
-            Statistics last updated:{' '}
+            Last updated:{' '}
             {lastUpdated.toLocaleTimeString()}
           </span>
         )}

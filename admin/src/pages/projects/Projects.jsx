@@ -41,25 +41,21 @@ const statistics = [
   {
     key: 'totalProjects',
     title: 'Total projects',
-    description: 'All portfolio projects',
     icon: FolderKanban,
   },
   {
     key: 'publishedProjects',
     title: 'Published',
-    description: 'Visible on your portfolio',
     icon: Globe,
   },
   {
     key: 'draftProjects',
     title: 'Drafts',
-    description: 'Unpublished projects',
     icon: FileText,
   },
   {
     key: 'featuredProjects',
     title: 'Featured',
-    description: 'Selected homepage projects',
     icon: Star,
   },
 ]
@@ -131,7 +127,6 @@ export default function Projects() {
 
       <PageHeader
         title="Projects"
-        description="Create, organize and publish your portfolio projects."
         actions={
           <Button
             icon={Plus}
@@ -160,7 +155,6 @@ export default function Projects() {
                 ? null
                 : counts[stat.key]
             }
-            description={stat.description}
             icon={stat.icon}
             loading={loading && !lastUpdated}
           />
@@ -191,9 +185,6 @@ export default function Projects() {
                 All projects
               </h2>
 
-              <p className="mt-1 text-sm text-muted">
-                Manage your portfolio projects.
-              </p>
             </div>
 
             <Button

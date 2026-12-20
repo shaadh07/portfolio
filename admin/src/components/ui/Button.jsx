@@ -1,30 +1,59 @@
-
 import { LoaderCircle } from 'lucide-react'
+
 import { cn } from '../../utils/cn'
 
+/* Button Variants */
+
 const variants = {
-  primary:
-    'bg-primary text-primary-foreground shadow-panel hover:bg-primary-hover',
+  primary: `
+    border border-transparent
+    bg-primary text-primary-foreground
+    hover:bg-primary-hover
+    active:opacity-90
+  `,
 
-  secondary:
-    'border border-white/50 bg-white/40 text-foreground hover:bg-white/70',
+  secondary: `
+    border border-white/10
+    bg-white/10 text-foreground
+    hover:bg-white/15
+    active:bg-white/5
+  `,
 
-  outline:
-    'border border-border bg-white/25 text-foreground hover:bg-white/60',
+  outline: `
+    border border-border
+    bg-white/5 text-secondary
+    hover:border-border-strong
+    hover:bg-white/10
+    hover:text-foreground
+  `,
 
-  ghost:
-    'text-secondary hover:bg-surface-muted hover:text-foreground',
+  ghost: `
+    border border-transparent
+    text-secondary
+    hover:bg-white/10
+    hover:text-foreground
+  `,
 
-  danger:
-    'bg-danger text-white hover:bg-red-700',
+  danger: `
+    border border-danger/20
+    bg-danger-light text-danger
+    hover:bg-danger/20
+  `,
 }
+
+/* Button Sizes */
 
 const sizes = {
   sm: 'h-8 px-3 text-xs',
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-12 px-6 text-sm',
-  icon: 'h-10 w-10',
+
+  md: 'h-9 px-3.5 text-xs',
+
+  lg: 'h-11 px-5 text-sm',
+
+  icon: 'h-9 w-9',
 }
+
+/* Button Component */
 
 export default function Button({
   children,
@@ -44,25 +73,40 @@ export default function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2',
-        'rounded-control font-medium transition-colors',
-        'disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex shrink-0',
+        'items-center justify-center gap-2',
+        'rounded-control whitespace-nowrap',
+        'font-semibold',
+        'transition-all duration-200',
+        'disabled:pointer-events-none',
+        'disabled:opacity-40',
+
         variants[variant],
         sizes[size],
         className
       )}
     >
+
+      {/* Loading Icon */}
+
       {loading ? (
         <LoaderCircle
-          size={16}
-          className="animate-spin"
+          size={15}
+          strokeWidth={1.8}
+          className="shrink-0 animate-spin"
           aria-hidden="true"
         />
       ) : Icon ? (
-        <Icon size={16} aria-hidden="true" />
+        <Icon
+          size={15}
+          strokeWidth={1.8}
+          className="shrink-0"
+          aria-hidden="true"
+        />
       ) : null}
 
       {children}
+
     </button>
   )
 }

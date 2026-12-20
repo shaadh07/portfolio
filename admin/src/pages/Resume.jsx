@@ -79,10 +79,9 @@ export default function Resume() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-2xl space-y-4">
       <PageHeader
         title="Resume"
-        description="Manage the resume displayed on your portfolio."
       />
 
       {success && (
@@ -167,9 +166,6 @@ export default function Resume() {
             {resume ? 'Replace resume' : 'Upload resume'}
           </h2>
 
-          <p className="mt-1 text-sm text-muted">
-            Upload your latest resume in PDF format.
-          </p>
         </CardHeader>
 
         <CardContent>
@@ -179,7 +175,7 @@ export default function Resume() {
           >
             <label
               htmlFor="resume-file"
-              className="flex cursor-pointer flex-col items-center gap-3 rounded-panel border-2 border-dashed border-border bg-white/25 p-10 text-center transition-colors duration-300 hover:border-primary/40 hover:bg-white/60"
+              className="flex cursor-pointer flex-col items-center gap-3 rounded-panel border-2 border-dashed border-border bg-white/25 p-6 text-center transition-colors duration-300 hover:border-primary/40 hover:bg-white/60"
             >
               <Upload size={32} className="text-muted" />
 

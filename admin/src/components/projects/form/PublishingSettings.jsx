@@ -45,10 +45,7 @@ export default function PublishingSettings({
           Publishing settings
         </h2>
 
-        <p className="mt-1 text-sm text-muted">
-          Manage project visibility and
-          placement on your portfolio.
-        </p>
+
       </CardHeader>
 
       <CardContent className="space-y-5">
@@ -83,11 +80,7 @@ export default function PublishingSettings({
                 Publication status
               </h3>
 
-              <p className="mt-1 text-xs leading-relaxed text-muted">
-                {isPublished
-                  ? 'This project is visible on your public portfolio.'
-                  : 'This project is not visible on your public portfolio.'}
-              </p>
+
             </div>
           </div>
 
@@ -140,10 +133,7 @@ export default function PublishingSettings({
                 Featured project
               </h3>
 
-              <p className="mt-1 text-xs leading-relaxed text-muted">
-                Display this project in the
-                homepage featured section.
-              </p>
+
             </div>
           </div>
 

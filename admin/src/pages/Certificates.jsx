@@ -257,7 +257,6 @@ export default function Certificates() {
     <div className="space-y-6">
       <PageHeader
         title="Certificates"
-        description="Manage your certifications and credentials."
         actions={
           <Button
             icon={Plus}
@@ -343,7 +342,6 @@ export default function Certificates() {
           <EmptyState
             icon={Award}
             title="No certificates yet"
-            description="Upload your first certificate."
             actionLabel="Add certificate"
             actionIcon={Plus}
             onAction={openCreate}
@@ -479,7 +477,6 @@ export default function Certificates() {
             ? 'Edit certificate'
             : 'Add certificate'
         }
-        description="Manage certificate information and upload."
         size="lg"
         closeOnBackdrop={!saving}
       >

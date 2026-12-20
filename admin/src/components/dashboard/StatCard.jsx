@@ -1,7 +1,8 @@
-
 import Card, {
   CardContent,
 } from '../ui/Card'
+
+import { cn } from '../../utils/cn'
 
 import { formatNumber } from '../../utils/formatters'
 
@@ -9,27 +10,57 @@ export default function StatCard({
   title,
   value,
   icon: Icon,
+  iconClassName = 'text-secondary',
   loading = false,
 }) {
   return (
-    <Card className="h-full transition-shadow duration-300 hover:shadow-dropdown">
-      <CardContent className="flex h-full flex-col">
+    <Card className="h-full">
 
-        {/* Card Header */}
+      <CardContent
+        className="
+          flex h-full min-h-[108px]
+          flex-col justify-between
+          gap-3
+        "
+      >
 
-        <div className="flex items-start justify-between gap-3">
+        {/* Statistic Header */}
 
-          <h2 className="text-sm font-medium text-secondary">
+        <div
+          className="
+            flex items-start
+            justify-between gap-2
+          "
+        >
+
+          <h2
+            className="
+              min-w-0 text-xs
+              font-semibold leading-relaxed
+              text-secondary
+            "
+          >
             {title}
           </h2>
 
           {Icon && (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-white/60 bg-white/40 text-secondary">
+            <div
+              className="
+                flex h-7 w-7 shrink-0
+                items-center justify-center
+                rounded-control
+                bg-white/[0.04]
+              "
+            >
 
               <Icon
-                size={20}
-                strokeWidth={1.8}
+                size={17}
+                strokeWidth={1.7}
                 aria-hidden="true"
+                className={cn(
+                  'shrink-0',
+                  iconClassName
+                )}
               />
 
             </div>
@@ -39,27 +70,41 @@ export default function StatCard({
 
         {/* Statistic Value */}
 
-        <div className="mt-3">
+        <div>
 
           {loading ? (
             <div
               role="status"
-              className="h-9 w-20 animate-pulse rounded-control bg-surface-muted"
+              className="
+                h-9 w-16 max-w-full
+                animate-pulse
+                rounded-control
+                bg-white/10
+              "
             >
+
               <span className="sr-only">
                 Loading {title}
               </span>
+
             </div>
           ) : (
-            <p className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
+            <p
+              className="
+                text-[30px] font-medium
+                leading-none tracking-tight
+                text-foreground tabular-nums
+                sm:text-[32px]
+              "
+            >
               {formatNumber(value)}
             </p>
           )}
 
         </div>
 
-
       </CardContent>
+
     </Card>
   )
 }

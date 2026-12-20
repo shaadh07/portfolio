@@ -1,24 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
-
-/* ========================================
-   FONT CONFIGURATION
-======================================== */
-
-@font-face {
-  font-family: "Neoteric";
-  src: local("Neoteric Regular"), local("Neoteric");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Neoteric";
-  src: local("Neoteric Bold");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
 
 /* ========================================
    PORTFOLIO STUDIO — DESIGN SYSTEM
@@ -27,62 +8,77 @@
 @theme {
   /* Typography */
 
-  --font-sans: "Neoteric", "Inter", system-ui,
-    -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Core Colors */
+  /* Primary Colors */
 
-  --color-primary: #262626;
-  --color-primary-hover: #404040;
-  --color-primary-foreground: #ffffff;
+  --color-primary: #d4d4d8;
+  --color-primary-hover: #e4e4e7;
+  --color-primary-foreground: #202125;
 
-  --color-background: #e7e8ea;
-  --color-surface: rgb(255 255 255 / 0.72);
-  --color-surface-muted: rgb(112 115 122 / 0.11);
+  /* Background and Surfaces */
 
-  --color-border: rgb(103 107 115 / 0.25);
-  --color-border-strong: #a3a5aa;
+  --color-background: #202125;
+  --color-surface: #35353b;
+  --color-surface-muted: rgb(255 255 255 / 0.07);
 
-  --color-foreground: #171717;
-  --color-secondary: #525252;
-  --color-muted: #606268;
+  /* Borders */
+
+  --color-border: rgb(255 255 255 / 0.12);
+  --color-border-strong: rgb(255 255 255 / 0.22);
+
+  /* Text Colors */
+
+  --color-foreground: #f1f0ef;
+  --color-secondary: #c5c3ca;
+  --color-muted: #a5a4ad;
 
   /* Semantic Colors */
 
-  --color-success: #15803d;
-  --color-success-light: #f0fdf4;
+  --color-success: #82d6a3;
+  --color-success-light: rgb(130 214 163 / 0.12);
 
-  --color-warning: #b45309;
-  --color-warning-light: #fffbeb;
+  --color-warning: #f1c078;
+  --color-warning-light: rgb(241 192 120 / 0.12);
 
-  --color-danger: #dc2626;
-  --color-danger-light: #fef2f2;
+  --color-danger: #fca5a5;
+  --color-danger-light: rgb(248 113 113 / 0.12);
 
-  --color-info: #2563eb;
-  --color-info-light: #eff6ff;
+  --color-info: #86a9ff;
+  --color-info-light: rgb(134 169 255 / 0.12);
+
+  /* Analytics Colors */
+
+  --color-chart-views: #86a9ff;
+  --color-chart-visitors: #64d8c9;
+  --color-chart-projects: #b29af5;
+  --color-chart-resume: #f1c078;
+  --color-chart-certificates: #82d6a3;
+  --color-chart-grid: rgb(255 255 255 / 0.09);
+  --color-chart-text: #bcbac3;
 
   /* Layout Dimensions */
 
-  --spacing-sidebar: 16rem;
-  --spacing-topbar: 4rem;
+  --spacing-sidebar: 14rem;
+  --spacing-topbar: 3.75rem;
 
   /* Border Radius */
 
   --radius-control: 0.625rem;
   --radius-panel: 1rem;
-  --radius-dialog: 1rem;
+  --radius-dialog: 1.125rem;
 
   /* Shadows */
 
   --shadow-panel:
-    0 8px 24px rgb(32 32 32 / 0.055);
+    0 6px 20px rgb(0 0 0 / 0.10);
 
   --shadow-dropdown:
-    0 8px 24px rgb(32 32 32 / 0.12);
+    0 12px 32px rgb(0 0 0 / 0.25);
 
   --shadow-dialog:
-    0 20px 40px rgb(0 0 0 / 0.12);
+    0 24px 64px rgb(0 0 0 / 0.35);
 }
 
 /* ========================================
@@ -92,10 +88,11 @@
 @layer base {
   :root {
     font-family: var(--font-sans);
+
     color: var(--color-foreground);
     background-color: var(--color-background);
 
-    color-scheme: light;
+    color-scheme: dark;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
 
@@ -118,10 +115,28 @@
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
+
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
   }
 
   #root {
     min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.025em;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
   }
 
   button:not(:disabled) {
@@ -132,33 +147,43 @@
     cursor: not-allowed;
   }
 
-  button,
   input,
   textarea,
   select {
-    font: inherit;
+    color: var(--color-foreground);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-muted);
+    opacity: 0.8;
+  }
+
+  select option {
+    background-color: #35353b;
+    color: var(--color-foreground);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-info);
     outline-offset: 3px;
   }
 
   ::selection {
     color: #ffffff;
-    background-color: #404040;
+    background-color: #646775;
   }
 
-  /* Scrollbar */
+  /* Scrollbars */
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #d4d4d4 transparent;
+    scrollbar-color: #62616a transparent;
   }
 
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
   }
 
   ::-webkit-scrollbar-track {
@@ -166,162 +191,207 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #d4d4d4;
-    border-radius: 8px;
+    background: #62616a;
+    border-radius: 10px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #a3a3a3;
-  }
-
-  /* Accessibility */
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+    background: #85848e;
   }
 }
 
 /* ========================================
-   GLASSMORPHISM — REUSABLE COMPONENTS
+   SMOKED GLASS THEME
 ======================================== */
 
 @layer components {
 
-  /* Silver Gradient Background */
+  /* Workspace Background */
 
   .admin-glass-background {
     background-color: var(--color-background);
 
     background-image:
       radial-gradient(
-        ellipse at 90% 5%,
-        #ffffff 0%,
-        transparent 43%
+        ellipse at 0% 0%,
+        #625954 0%,
+        transparent 48%
       ),
       radial-gradient(
-        ellipse at 8% 80%,
-        #bfc1c6 0%,
-        transparent 54%
+        ellipse at 100% 100%,
+        #343340 0%,
+        transparent 48%
       ),
       linear-gradient(
         135deg,
-        #d5d6d9 0%,
-        #eff0f1 53%,
-        #c8c9ce 100%
+        #353338 0%,
+        #26272c 50%,
+        #202125 100%
       );
 
     background-attachment: fixed;
+    background-repeat: no-repeat;
   }
 
-  /* Glass Surfaces — Solid Fallback */
+  /* Shared Glass Surfaces */
 
   .glass-panel,
   .glass-sidebar,
   .glass-topbar,
   .glass-dialog,
   .glass-popover {
-    background-color: #f6f6f7;
-    border-color: rgb(255 255 255 / 0.75);
-    box-shadow: var(--shadow-panel);
+    background-color: #35353b;
+
+    border: 1px solid var(--color-border);
+
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.04),
+      var(--shadow-panel);
   }
 
-  /* Glass Panel */
+  /* Glass Cards */
 
   .glass-panel {
-    border: 1px solid rgb(255 255 255 / 0.75);
     border-radius: var(--radius-panel);
+
+    background-image:
+      linear-gradient(
+        145deg,
+        rgb(255 255 255 / 0.045),
+        transparent
+      );
   }
 
-  /* Glass Sidebar */
+  /* Floating Sidebar */
 
   .glass-sidebar {
-    border: 1px solid rgb(255 255 255 / 0.75);
+    border-radius: var(--radius-panel);
+
+    background-image:
+      linear-gradient(
+        160deg,
+        #37353a,
+        #25262b
+      );
+  }
+
+  /* Topbar */
+
+  .glass-topbar {
     border-radius: var(--radius-panel);
   }
 
-  /* Glass Topbar */
+  /* Dialogs and Dropdowns */
 
-  .glass-topbar {
-    border-bottom-color: rgb(255 255 255 / 0.8);
-  }
-
-  /* Glass Dialogs and Popovers */
-
-  .glass-dialog,
-  .glass-popover {
+  .glass-dialog {
+    border-radius: var(--radius-dialog);
     box-shadow: var(--shadow-dialog);
   }
 
-  /* Glass Input Fields */
+  .glass-popover {
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-dropdown);
+  }
+
+  /* Form Fields */
 
   .glass-input {
-    background-color: rgb(255 255 255 / 0.70);
+    color: var(--color-foreground);
+
+    background-color: rgb(255 255 255 / 0.045);
+
     border-color: var(--color-border);
+
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .glass-input:hover {
+    background-color: rgb(255 255 255 / 0.07);
+    border-color: var(--color-border-strong);
   }
 
   .glass-input:focus {
-    border-color: var(--color-primary);
+    background-color: rgb(255 255 255 / 0.08);
+    border-color: var(--color-info);
   }
 
-  /* Dialog and Mobile Menu Backdrop */
+  /* Overlay Backdrop */
 
   .glass-modal::backdrop,
   .glass-mobile-menu::backdrop {
-    background-color: rgb(24 24 27 / 0.38);
+    background-color: rgb(0 0 0 / 0.55);
 
-    -webkit-backdrop-filter: blur(5px);
-    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
-  /* Frosted Glass Effect */
+  /* Glass Rendering */
 
   @supports (
     (backdrop-filter: blur(1px)) or
     (-webkit-backdrop-filter: blur(1px))
   ) {
-    .glass-panel,
-    .glass-sidebar,
+
+    .glass-panel {
+      background-color: rgb(70 68 75 / 0.65);
+
+      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
+    }
+
+    .glass-sidebar {
+      background-color: rgb(37 36 41 / 0.82);
+
+      -webkit-backdrop-filter: blur(28px);
+      backdrop-filter: blur(28px);
+    }
+
     .glass-topbar {
-      background-color: rgb(255 255 255 / 0.46);
+      background-color: rgb(53 52 59 / 0.40);
 
-      -webkit-backdrop-filter:
-        blur(20px) saturate(120%);
-
-      backdrop-filter:
-        blur(20px) saturate(120%);
+      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
     }
 
     .glass-dialog,
     .glass-popover {
-      background-color: rgb(248 249 250 / 0.94);
+      background-color: rgb(51 50 57 / 0.96);
 
-      -webkit-backdrop-filter: blur(20px);
-      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
     }
   }
 }
 
 /* ========================================
-   REDUCED TRANSPARENCY
+   ACCESSIBILITY
 ======================================== */
 
 @media (prefers-reduced-transparency: reduce) {
+
   .glass-panel,
   .glass-sidebar,
   .glass-topbar,
   .glass-dialog,
   .glass-popover,
   .glass-input {
-    background-color: #f7f7f8;
+    background-color: #35353b;
 
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

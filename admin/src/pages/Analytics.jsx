@@ -12,8 +12,7 @@ import {
 
 import {
   ResponsiveContainer,
-  ComposedChart,
-  Bar,
+  LineChart,
   Line,
   CartesianGrid,
   XAxis,
@@ -31,21 +30,23 @@ import Card, {
 
 import Spinner from '../components/ui/Spinner'
 import StatCard from '../components/dashboard/StatCard'
+import VisitorActivity from '../components/analytics/VisitorActivity'
 
 import {
   getAnalytics,
   summarizeAnalytics,
 } from '../services/analyticsService'
 
-/* ==========================================
-   Chart Configuration
-========================================== */
+/* Chart Configuration */
 
 const COLORS = {
-  views: '#262626',
-  visitors: '#8A8A8A',
-  grid: '#D4D4D4',
-  text: '#606268',
+  views: 'var(--color-chart-views)',
+  visitors: 'var(--color-chart-visitors)',
+  projects: 'var(--color-chart-projects)',
+  resume: 'var(--color-chart-resume)',
+  certificates: 'var(--color-chart-certificates)',
+  grid: 'var(--color-chart-grid)',
+  text: 'var(--color-chart-text)',
 }
 
 const numberFormatter = new Intl.NumberFormat('en-IN')
@@ -64,81 +65,81 @@ function formatChartDate(value, detailed = false) {
   })
 }
 
-/* ==========================================
-   Chart Legend
-========================================== */
+/* Chart Legend */
 
 function TrafficLegend() {
   return (
-    <div className="flex flex-wrap items-center gap-5">
+    <div className="flex flex-wrap items-center gap-4">
 
       <div className="flex items-center gap-2">
+
         <span
-          className="h-3 w-3 rounded-sm"
-          style={{ backgroundColor: COLORS.views }}
+          aria-hidden="true"
+          className="w-5 border-t-2 border-chart-views"
         />
 
         <span className="text-xs text-secondary">
           Page views
         </span>
+
       </div>
 
       <div className="flex items-center gap-2">
+
         <span
-          className="h-3 w-3 rounded-sm"
-          style={{ backgroundColor: COLORS.visitors }}
+          aria-hidden="true"
+          className="
+            w-5 border-t-2 border-dashed
+            border-chart-visitors
+          "
         />
 
         <span className="text-xs text-secondary">
           Unique sessions
         </span>
+
       </div>
 
     </div>
   )
 }
 
-/* ==========================================
-   Traffic Chart
-========================================== */
+/* Traffic Chart */
 
 function TrafficChart({ data, days }) {
-  const useBars = days <= 7
-
   return (
     <Card>
 
       <CardHeader>
-        <h2 className="font-semibold text-foreground">
+
+        <h2 className="text-sm font-bold text-foreground">
           Daily traffic
         </h2>
 
-        <p className="mt-1 text-xs text-muted">
-          Last {days} days
-        </p>
       </CardHeader>
 
       <CardContent>
 
         <TrafficLegend />
 
-        <div className="mt-6 h-72 min-w-0 sm:h-80">
+        <div className="mt-4 h-64 min-w-0 sm:h-72">
 
           <ResponsiveContainer
             width="100%"
             height="100%"
           >
-            <ComposedChart
+
+            <LineChart
               data={data}
               margin={{
-                top: 15,
-                right: 10,
+                top: 12,
+                right: 12,
                 bottom: 5,
                 left: 0,
               }}
-              barGap={4}
-              barCategoryGap="20%"
             >
+
+              {/* Chart Grid */}
 
               <CartesianGrid
                 stroke={COLORS.grid}
@@ -146,9 +147,11 @@ function TrafficChart({ data, days }) {
                 vertical={false}
               />
 
+              {/* Horizontal Axis */}
+
               <XAxis
                 dataKey="date"
-                tickFormatter={value =>
+                tickFormatter={(value) =>
                   formatChartDate(value)
                 }
                 tick={{
@@ -162,9 +165,14 @@ function TrafficChart({ data, days }) {
                 tickMargin={10}
               />
 
+              {/* Vertical Axis */}
+
               <YAxis
                 allowDecimals={false}
-                domain={[0, 'auto']}
+                domain={[
+                  0,
+                  (max) => Math.max(1, max),
+                ]}
                 width={36}
                 tick={{
                   fontSize: 11,
@@ -174,8 +182,10 @@ function TrafficChart({ data, days }) {
                 axisLine={false}
               />
 
+              {/* Chart Tooltip */}
+
               <Tooltip
-                labelFormatter={value =>
+                labelFormatter={(value) =>
                   formatChartDate(value, true)
                 }
                 formatter={(value, name) => [
@@ -183,79 +193,72 @@ function TrafficChart({ data, days }) {
                   name,
                 ]}
                 cursor={{
-                  fill: 'rgba(0, 0, 0, 0.035)',
+                  stroke: 'rgba(255, 255, 255, 0.2)',
+                  strokeDasharray: '3 3',
                 }}
                 contentStyle={{
-                  backgroundColor: '#F8F9FA',
-                  border: '1px solid #D4D4D4',
-                  borderRadius: '12px',
+                  backgroundColor: '#35343B',
+                  border: '1px solid rgba(255, 255, 255, 0.15)',
+                  borderRadius: '10px',
                   fontSize: '12px',
-                  boxShadow:
-                    '0 8px 24px rgba(0,0,0,0.08)',
+                  color: '#F1F0EF',
+                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
                 }}
                 labelStyle={{
                   fontWeight: 600,
-                  color: COLORS.views,
+                  color: '#F1F0EF',
                   marginBottom: '6px',
                 }}
               />
 
-              {useBars ? (
-                <>
-                  <Bar
-                    dataKey="views"
-                    name="Page views"
-                    fill={COLORS.views}
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={28}
-                    isAnimationActive={false}
-                  />
+              {/* Page Views */}
 
-                  <Bar
-                    dataKey="visitors"
-                    name="Unique sessions"
-                    fill={COLORS.visitors}
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={28}
-                    isAnimationActive={false}
-                  />
-                </>
-              ) : (
-                <>
-                  <Line
-                    type="linear"
-                    dataKey="views"
-                    name="Page views"
-                    stroke={COLORS.views}
-                    strokeWidth={2.5}
-                    dot={false}
-                    activeDot={{ r: 4 }}
-                    isAnimationActive={false}
-                  />
+              <Line
+                type="linear"
+                dataKey="views"
+                name="Page views"
+                stroke={COLORS.views}
+                strokeWidth={2.5}
+                dot={
+                  days <= 7
+                    ? {
+                        r: 3,
+                        fill: COLORS.views,
+                        strokeWidth: 0,
+                      }
+                    : false
+                }
+                activeDot={{ r: 5 }}
+                isAnimationActive={false}
+              />
 
-                  <Line
-                    type="linear"
-                    dataKey="visitors"
-                    name="Unique sessions"
-                    stroke={COLORS.visitors}
-                    strokeWidth={2}
-                    strokeDasharray="5 4"
-                    dot={false}
-                    activeDot={{ r: 4 }}
-                    isAnimationActive={false}
-                  />
-                </>
-              )}
+              {/* Unique Sessions */}
 
-            </ComposedChart>
+              <Line
+                type="linear"
+                dataKey="visitors"
+                name="Unique sessions"
+                stroke={COLORS.visitors}
+                strokeWidth={2}
+                strokeDasharray="5 4"
+                dot={
+                  days <= 7
+                    ? {
+                        r: 3,
+                        fill: COLORS.visitors,
+                        strokeWidth: 0,
+                      }
+                    : false
+                }
+                activeDot={{ r: 4 }}
+                isAnimationActive={false}
+              />
+
+            </LineChart>
+
           </ResponsiveContainer>
 
         </div>
-
-        <p className="mt-3 text-xs text-muted">
-          Page views include repeat visits.
-          Unique sessions count distinct browsing sessions.
-        </p>
 
       </CardContent>
 
@@ -263,33 +266,40 @@ function TrafficChart({ data, days }) {
   )
 }
 
-/* ==========================================
-   Percentage Breakdown
-========================================== */
+/* Percentage Breakdown */
 
-function Breakdown({ title, data }) {
+function Breakdown({
+  title,
+  data = [],
+  color = COLORS.views,
+}) {
   const total = data.reduce(
     (sum, item) => sum + item.value,
     0
   )
 
   return (
-    <Card>
+    <Card className="h-full">
 
       <CardHeader>
-        <h2 className="font-semibold text-foreground">
+
+        <h2 className="text-sm font-bold text-foreground">
           {title}
         </h2>
+
       </CardHeader>
 
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-4">
 
         {!data.length || total === 0 ? (
-          <p className="py-6 text-center text-sm text-muted">
+
+          <p className="py-5 text-center text-xs text-muted">
             No activity recorded yet.
           </p>
+
         ) : (
-          data.slice(0, 10).map(item => {
+
+          data.slice(0, 10).map((item) => {
             const percentage =
               (item.value / total) * 100
 
@@ -299,12 +309,16 @@ function Breakdown({ title, data }) {
                 className="space-y-2"
               >
 
+                {/* Breakdown Label */}
+
                 <div
                   className="
                     flex items-start
-                    justify-between gap-3 text-sm
+                    justify-between gap-3
+                    text-xs
                   "
                 >
+
                   <span
                     className="
                       min-w-0 break-words
@@ -316,36 +330,40 @@ function Breakdown({ title, data }) {
 
                   <span
                     className="
-                      shrink-0 tabular-nums
-                      text-secondary
+                      shrink-0 text-secondary
+                      tabular-nums
                     "
                   >
                     {numberFormatter.format(item.value)}
                     {' · '}
                     {percentage.toFixed(1)}%
                   </span>
+
                 </div>
+
+                {/* Progress Bar */}
 
                 <div
                   className="
-                    h-2 overflow-hidden
-                    rounded-full bg-surface-muted
+                    h-1.5 overflow-hidden
+                    rounded-full bg-white/[0.07]
                   "
                 >
+
                   <div
-                    className="
-                      h-full rounded-full
-                      bg-primary
-                    "
+                    className="h-full rounded-full"
                     style={{
                       width: `${percentage}%`,
+                      backgroundColor: color,
                     }}
                   />
+
                 </div>
 
               </div>
             )
           })
+
         )}
 
       </CardContent>
@@ -354,15 +372,17 @@ function Breakdown({ title, data }) {
   )
 }
 
-/* ==========================================
-   Analytics Page
-========================================== */
+/* Analytics Page */
 
 export default function Analytics() {
   const [days, setDays] = useState(7)
+
   const [data, setData] = useState(null)
+
   const [loading, setLoading] = useState(true)
+
   const [error, setError] = useState('')
+
   const [refreshKey, setRefreshKey] = useState(0)
 
   /* Load Analytics */
@@ -402,45 +422,51 @@ export default function Analytics() {
     }
   }, [days, refreshKey])
 
-  /* Statistics */
+  /* Analytics Statistics */
 
   const stats = [
     {
       title: 'Page views',
       value: data?.totalViews,
       icon: Eye,
+      iconClassName: 'text-chart-views',
     },
     {
       title: 'Unique sessions',
       value: data?.uniqueVisitors,
       icon: Users,
+      iconClassName: 'text-chart-visitors',
     },
     {
       title: "Today's views",
       value: data?.todayViews,
       icon: CalendarDays,
+      iconClassName: 'text-chart-views',
     },
     {
       title: 'Project clicks',
       value: data?.projectClicks,
       icon: MousePointerClick,
+      iconClassName: 'text-chart-projects',
     },
     {
       title: 'Resume clicks',
       value: data?.resumeClicks,
       icon: Download,
+      iconClassName: 'text-chart-resume',
     },
     {
       title: 'Certificate clicks',
       value: data?.certificateClicks,
       icon: Award,
+      iconClassName: 'text-chart-certificates',
     },
   ]
 
   /* Page Layout */
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
 
       {/* Page Header */}
 
@@ -449,30 +475,39 @@ export default function Analytics() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
 
+            {/* Date Range */}
+
             <select
               aria-label="Analytics date range"
               value={days}
-              onChange={event =>
+              onChange={(event) =>
                 setDays(Number(event.target.value))
               }
               className="
-                glass-input h-10 rounded-control
-                border border-border px-3 text-sm
+                glass-input h-9
+                rounded-control border border-border
+                px-3 text-xs
                 outline-none
-                focus:ring-2 focus:ring-primary/15
+                focus:ring-2 focus:ring-info/15
               "
             >
+
               <option value={7}>Last 7 days</option>
+
               <option value={30}>Last 30 days</option>
+
               <option value={90}>Last 90 days</option>
+
             </select>
+
+            {/* Refresh */}
 
             <Button
               variant="outline"
               icon={RefreshCw}
-              disabled={loading}
+              loading={loading}
               onClick={() =>
-                setRefreshKey(previous => previous + 1)
+                setRefreshKey((previous) => previous + 1)
               }
             >
               Refresh
@@ -488,8 +523,9 @@ export default function Analytics() {
         <p
           role="alert"
           className="
-            rounded-panel bg-danger-light
-            p-4 text-sm text-danger
+            rounded-panel border border-danger/20
+            bg-danger-light p-4
+            text-xs text-danger
           "
         >
           {error}
@@ -499,67 +535,89 @@ export default function Analytics() {
       {/* Loading State */}
 
       {loading ? (
+
         <div className="flex justify-center py-16">
+
           <Spinner label="Loading analytics..." />
+
         </div>
+
       ) : !error && data && (
+
         <>
 
           {/* Statistics */}
 
           <div
             className="
-              grid gap-4 sm:grid-cols-2
-              xl:grid-cols-3 2xl:grid-cols-6
+              grid grid-cols-2 gap-3
+              sm:grid-cols-3
+              2xl:grid-cols-6
             "
           >
-            {stats.map(stat => (
+
+            {stats.map((stat) => (
               <StatCard
                 key={stat.title}
                 {...stat}
               />
             ))}
+
           </div>
 
-          {/* Traffic Chart */}
+          {/* Daily Traffic */}
 
           <TrafficChart
             data={data.dailyTraffic}
             days={days}
           />
 
-          {/* Visitor Breakdown */}
+          {/* Analytics Breakdown */}
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div
+            className="
+              grid grid-cols-1 gap-4
+              lg:grid-cols-2 xl:grid-cols-3
+            "
+          >
 
             <Breakdown
               title="Traffic sources"
               data={data.sources}
+              color={COLORS.views}
             />
 
             <Breakdown
               title="Device categories"
               data={data.devices}
+              color={COLORS.visitors}
+            />
+
+            <Breakdown
+              title="Most clicked projects"
+              data={data.popularProjects}
+              color={COLORS.projects}
             />
 
           </div>
 
-          {/* Most Clicked Projects */}
+          {/* Visitor Activity */}
 
-          <Breakdown
-            title="Most clicked projects"
-            data={data.popularProjects}
+          <VisitorActivity
+            key={days}
+            sessions={data.visitorSessions || []}
           />
 
           {/* Analytics Information */}
 
-          <p className="text-xs text-muted">
-            Unique sessions are estimates, not individually
-            identified visitors. Device categories are
-            based on viewport width.
+          <p className="px-1 text-[11px] text-muted">
+            Unique sessions represent browsing sessions,
+            not individually identified visitors.
+            Device categories are based on viewport width.
           </p>
 
         </>
+
       )}
 
     </div>

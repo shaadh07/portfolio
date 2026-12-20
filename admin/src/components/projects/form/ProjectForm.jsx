@@ -102,10 +102,6 @@ export default function ProjectForm({
             Project information
           </h2>
 
-          <p className="mt-1 text-sm text-muted">
-            Add a short description and a link
-            to your project.
-          </p>
         </CardHeader>
 
         <CardContent className="space-y-5">
@@ -213,7 +209,6 @@ export default function ProjectForm({
             placeholder="https://your-project.com"
             maxLength={PROJECT_VALIDATION_LIMITS.url}
             required
-            helperText="Visitors will use this link to open your project."
           />
         </CardContent>
       </Card>

@@ -150,9 +150,6 @@ export default function BasicInformation({
           Basic information
         </h2>
 
-        <p className="mt-1 text-sm text-muted">
-          General information about your project.
-        </p>
       </CardHeader>
 
       <CardContent className="space-y-5">

@@ -75,10 +75,7 @@ export default function ProjectLinks({
           Project links
         </h2>
 
-        <p className="mt-1 text-sm text-muted">
-          Provide links to your source code
-          and live project.
-        </p>
+
       </CardHeader>
 
       <CardContent className="space-y-5">
@@ -91,7 +88,6 @@ export default function ProjectLinks({
             label="GitHub repository"
             icon={GitBranch}
             placeholder="https://github.com/username/project"
-            helperText="Link to the project's source code repository."
           />
 
           {canOpenLink(values.github_url) && (
@@ -119,7 +115,6 @@ export default function ProjectLinks({
             label="Live website"
             icon={Globe}
             placeholder="https://example.com"
-            helperText="Link to the deployed project or live demonstration."
           />
 
           {canOpenLink(values.live_url) && (

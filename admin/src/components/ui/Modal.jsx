@@ -1,7 +1,14 @@
+import {
+  useEffect,
+  useId,
+  useRef,
+} from 'react'
 
-import { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
+
 import { cn } from '../../utils/cn'
+
+/* Modal Sizes */
 
 const sizes = {
   sm: 'max-w-sm',
@@ -22,8 +29,11 @@ export default function Modal({
   className,
 }) {
   const dialogRef = useRef(null)
+
   const titleId = useId()
   const descriptionId = useId()
+
+  /* Manage Dialog */
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -37,10 +47,14 @@ export default function Modal({
     }
   }, [open])
 
+  /* Escape Key */
+
   function handleCancel(event) {
     event.preventDefault()
     onClose?.()
   }
+
+  /* Background Click */
 
   function handleBackdrop(event) {
     if (
@@ -61,23 +75,42 @@ export default function Modal({
       onCancel={handleCancel}
       onClick={handleBackdrop}
       className={cn(
+        'glass-dialog glass-modal',
         'fixed inset-0 m-auto',
-        'max-h-[90dvh] w-[calc(100%-2rem)]',
-        'overflow-y-auto rounded-dialog',
-        'glass-dialog glass-modal border border-white/70',
-        'p-0 text-foreground shadow-dialog',
+        'max-h-[90dvh]',
+        'w-[calc(100%_-_2rem)]',
+        'overflow-y-auto',
+        'rounded-dialog',
+        'border border-border',
+        'p-0 text-foreground',
+        'shadow-dialog',
+
         sizes[size],
+
         className
       )}
     >
+
       <div>
 
-        <header className="flex items-start justify-between gap-4 border-b border-border p-5">
+        {/* Modal Header */}
 
-          <div>
+        <header
+          className="
+            flex items-start justify-between
+            gap-4 border-b border-border
+            px-5 py-4
+          "
+        >
+
+          <div className="min-w-0">
+
             <h2
               id={titleId}
-              className="text-lg font-semibold"
+              className="
+                text-lg font-bold
+                tracking-tight text-foreground
+              "
             >
               {title}
             </h2>
@@ -85,35 +118,64 @@ export default function Modal({
             {description && (
               <p
                 id={descriptionId}
-                className="mt-1 text-sm text-muted"
+                className="mt-1.5 text-xs text-muted"
               >
                 {description}
               </p>
             )}
+
           </div>
+
+          {/* Close Button */}
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-control p-2 text-muted transition-colors hover:bg-white/80 hover:text-foreground"
+            className="
+              flex h-8 w-8 shrink-0
+              items-center justify-center
+              rounded-control
+              text-muted transition-colors
+              hover:bg-white/10
+              hover:text-foreground
+            "
           >
-            <X size={18} />
+
+            <X
+              size={17}
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+
           </button>
 
         </header>
 
-        <div className="p-5">
+        {/* Modal Content */}
+
+        <div className="min-w-0 p-5">
           {children}
         </div>
 
+        {/* Modal Footer */}
+
         {footer && (
-          <footer className="flex flex-wrap justify-end gap-2 border-t border-border p-5">
+          <footer
+            className="
+              flex flex-wrap items-center
+              justify-end gap-2
+              border-t border-border
+              bg-white/[0.02]
+              px-5 py-4
+            "
+          >
             {footer}
           </footer>
         )}
 
       </div>
+
     </dialog>
   )
 }

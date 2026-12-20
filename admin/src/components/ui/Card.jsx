@@ -1,4 +1,3 @@
-
 import { cn } from '../../utils/cn'
 
 export default function Card({
@@ -10,7 +9,9 @@ export default function Card({
     <div
       {...props}
       className={cn(
-        'glass-panel rounded-panel',
+        'glass-panel',
+        'min-w-0 rounded-panel',
+        'text-foreground',
         className
       )}
     >
@@ -28,7 +29,8 @@ export function CardHeader({
     <div
       {...props}
       className={cn(
-        'border-b border-border px-5 py-4',
+        'px-4 py-3.5',
+        'border-b border-border',
         className
       )}
     >
@@ -45,7 +47,10 @@ export function CardContent({
   return (
     <div
       {...props}
-      className={cn('p-5', className)}
+      className={cn(
+        'min-w-0 p-4',
+        className
+      )}
     >
       {children}
     </div>
@@ -61,7 +66,8 @@ export function CardFooter({
     <div
       {...props}
       className={cn(
-        'border-t border-border px-5 py-4',
+        'border-t border-border',
+        'px-4 py-3.5',
         className
       )}
     >

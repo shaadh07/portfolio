@@ -1,4 +1,3 @@
-
 import { Link } from 'react-router-dom'
 
 import {
@@ -16,28 +15,26 @@ import Card, {
 
 import { ROUTES } from '../../constants/routes'
 
+/* Quick Actions */
+
 const actions = [
   {
     title: 'Add project',
-    description: 'Create a portfolio project',
     icon: Plus,
     path: ROUTES.PROJECT_CREATE,
   },
   {
     title: 'Certificates',
-    description: 'Manage your achievements',
     icon: Award,
     path: ROUTES.CERTIFICATES,
   },
   {
     title: 'Update resume',
-    description: 'Manage your latest resume',
     icon: FileText,
     path: ROUTES.RESUME,
   },
   {
     title: 'View analytics',
-    description: 'Monitor portfolio performance',
     icon: ChartNoAxesCombined,
     path: ROUTES.ANALYTICS,
   },
@@ -45,21 +42,23 @@ const actions = [
 
 export default function QuickActions() {
   return (
-    <Card>
+    <Card className="flex h-full flex-col">
+
+      {/* Card Header */}
 
       <CardHeader>
-        <h2 className="text-base font-semibold text-foreground">
+
+        <h2 className="text-sm font-bold text-foreground">
           Quick actions
         </h2>
 
-        <p className="mt-1 text-sm text-muted">
-          Access frequently used management tools.
-        </p>
       </CardHeader>
 
-      <CardContent>
+      {/* Action List */}
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <CardContent className="flex-1">
+
+        <div className="grid grid-cols-1 gap-2">
 
           {actions.map((action) => {
             const Icon = action.icon
@@ -69,47 +68,67 @@ export default function QuickActions() {
                 key={action.path}
                 to={action.path}
                 className="
-                  group flex flex-col gap-3
-                  rounded-panel border border-white/60
-                  bg-white/25 p-4
-                  transition-all duration-300
-                  hover:border-white/90
-                  hover:bg-white/60
-                  hover:shadow-panel
+                  group flex items-center gap-3
+                  rounded-control
+                  border border-white/[0.07]
+                  bg-white/[0.035]
+                  px-3 py-3
+                  transition-all duration-200
+                  hover:border-white/15
+                  hover:bg-white/[0.09]
                 "
               >
 
-                <div className="flex items-center justify-between">
+                {/* Action Icon */}
 
-                  <div className="flex h-10 w-10 items-center justify-center rounded-control border border-white/60 bg-white/40 text-secondary">
+                <div
+                  className="
+                    flex h-8 w-8 shrink-0
+                    items-center justify-center
+                    rounded-control
+                    bg-white/[0.06]
+                    text-secondary
+                    transition-colors duration-200
+                    group-hover:text-foreground
+                  "
+                >
 
-                    <Icon
-                      size={20}
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-
-                  </div>
-
-                  <ArrowUpRight
-                    size={16}
+                  <Icon
+                    size={17}
+                    strokeWidth={1.8}
                     aria-hidden="true"
-                    className="text-muted transition-colors group-hover:text-foreground"
                   />
 
                 </div>
 
-                <div>
+                {/* Action Title */}
 
-                  <h3 className="text-sm font-medium text-foreground">
-                    {action.title}
-                  </h3>
+                <span
+                  className="
+                    min-w-0 flex-1
+                    text-xs font-semibold
+                    text-secondary
+                    transition-colors
+                    group-hover:text-foreground
+                  "
+                >
+                  {action.title}
+                </span>
 
-                  <p className="mt-1 text-xs leading-relaxed text-muted">
-                    {action.description}
-                  </p>
+                {/* Arrow */}
 
-                </div>
+                <ArrowUpRight
+                  size={14}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                  className="
+                    shrink-0 text-muted
+                    transition-all duration-200
+                    group-hover:-translate-y-0.5
+                    group-hover:translate-x-0.5
+                    group-hover:text-foreground
+                  "
+                />
 
               </Link>
             )
