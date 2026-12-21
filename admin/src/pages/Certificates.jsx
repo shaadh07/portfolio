@@ -34,6 +34,7 @@ import EmptyState from '../components/ui/EmptyState'
 import StatCard from '../components/dashboard/StatCard'
 
 import CertificateUpload from '../components/certificates/CertificateUpload'
+import CertificatePreview from '../components/certificates/CertificatePreview'
 
 import {
   getCertificates,
@@ -678,10 +679,6 @@ export default function Certificates() {
         >
 
           {certificates.map((certificate) => {
-            const isPdf =
-              /\.pdf(?:[?#]|$)/i.test(
-                certificate.image_url || ''
-              )
 
             return (
               <Card
@@ -696,55 +693,10 @@ export default function Certificates() {
 
                 {/* Certificate Thumbnail */}
 
-                <div
-                  className="
-                    flex aspect-[16/10]
-                    items-center justify-center
-                    overflow-hidden
-                    border-b border-border
-                    bg-black/15
-                  "
-                >
-
-                  {certificate.image_url &&
-                  !isPdf ? (
-
-                    <img
-                      src={certificate.image_url}
-                      alt={certificate.title}
-                      loading="lazy"
-                      className="
-                        h-full w-full
-                        object-contain
-                      "
-                    />
-
-                  ) : (
-
-                    <div
-                      className="
-                        flex flex-col
-                        items-center gap-3
-                      "
-                    >
-
-                      <FileText
-                        size={40}
-                        strokeWidth={1.4}
-                        className="text-muted"
-                      />
-
-                      <span className="text-xs text-muted">
-                        {isPdf
-                          ? 'PDF certificate'
-                          : 'Preview unavailable'}
-                      </span>
-
-                    </div>
-
-                  )}
-
-                </div>
+                <CertificatePreview
+                  src={certificate.image_url}
+                  title={certificate.title}
+                />
 
                 {/* Certificate Information */}
 
