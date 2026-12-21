@@ -1,10 +1,11 @@
-
 import {
   LayoutDashboard,
   FolderKanban,
   Award,
   FileText,
   ChartNoAxesCombined,
+  CalendarDays,
+  NotebookPen,
   Settings,
 } from 'lucide-react'
 
@@ -42,6 +43,23 @@ export const navigation = [
       },
     ],
   },
+
+  {
+    title: 'Planner',
+    items: [
+      {
+        label: 'Calendar',
+        path: ROUTES.CALENDAR,
+        icon: CalendarDays,
+      },
+      {
+        label: 'Notes',
+        path: ROUTES.NOTES,
+        icon: NotebookPen,
+      },
+    ],
+  },
+
   {
     title: 'Preferences',
     items: [

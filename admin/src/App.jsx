@@ -1,5 +1,7 @@
-
-import { lazy, Suspense } from 'react'
+import {
+  lazy,
+  Suspense,
+} from 'react'
 
 import {
   BrowserRouter,
@@ -11,12 +13,13 @@ import {
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminLayout from './layouts/AdminLayout'
 import Spinner from './components/ui/Spinner'
-
 import Login from './pages/Login'
 
 import { ROUTES } from './constants/routes'
 
-// Lazy-loaded management pages
+/* ========================================
+   LAZY-LOADED PAGES
+======================================== */
 
 const Dashboard = lazy(
   () => import('./pages/Dashboard')
@@ -46,13 +49,26 @@ const Analytics = lazy(
   () => import('./pages/Analytics')
 )
 
+const Calendar = lazy(
+  () => import('./pages/Calendar')
+)
+
+const Notes = lazy(
+  () => import('./pages/Notes')
+)
+
 const Settings = lazy(
   () => import('./pages/Settings')
 )
 
+/* ========================================
+   APPLICATION ROUTES
+======================================== */
+
 export default function App() {
   return (
     <BrowserRouter>
+
       <Suspense
         fallback={
           <Spinner
@@ -61,6 +77,7 @@ export default function App() {
           />
         }
       >
+
         <Routes>
 
           {/* Public Authentication */}
@@ -73,42 +90,73 @@ export default function App() {
           {/* Protected Administration */}
 
           <Route element={<ProtectedRoute />}>
+
             <Route element={<AdminLayout />}>
+
+              {/* Overview */}
 
               <Route
                 index
                 element={<Dashboard />}
               />
 
+              {/* Projects */}
+
               <Route
                 path={ROUTES.PROJECTS}
                 element={<Projects />}
               />
+
+              {/* Create Project */}
 
               <Route
                 path={ROUTES.PROJECT_CREATE}
                 element={<ProjectCreate />}
               />
 
+              {/* Edit Project */}
+
               <Route
                 path={ROUTES.PROJECT_EDIT}
                 element={<ProjectEdit />}
               />
+
+              {/* Certificates */}
 
               <Route
                 path={ROUTES.CERTIFICATES}
                 element={<Certificates />}
               />
 
+              {/* Resume */}
+
               <Route
                 path={ROUTES.RESUME}
                 element={<Resume />}
               />
 
+              {/* Analytics */}
+
               <Route
                 path={ROUTES.ANALYTICS}
                 element={<Analytics />}
               />
+
+              {/* Calendar */}
+
+              <Route
+                path={ROUTES.CALENDAR}
+                element={<Calendar />}
+              />
+
+              {/* Notes */}
+
+              <Route
+                path={ROUTES.NOTES}
+                element={<Notes />}
+              />
+
+              {/* Settings */}
 
               <Route
                 path={ROUTES.SETTINGS}
@@ -116,6 +164,7 @@ export default function App() {
               />
 
             </Route>
+
           </Route>
 
           {/* Unknown Routes */}
@@ -131,7 +180,9 @@ export default function App() {
           />
 
         </Routes>
+
       </Suspense>
+
     </BrowserRouter>
   )
 }

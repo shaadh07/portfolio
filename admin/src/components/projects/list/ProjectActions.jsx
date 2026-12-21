@@ -1,7 +1,15 @@
+import {
+  useState,
+  useEffect,
+  useRef,
+} from 'react'
 
-import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { generatePath, useNavigate } from 'react-router-dom'
+
+import {
+  generatePath,
+  useNavigate,
+} from 'react-router-dom'
 
 import {
   Pencil,
@@ -24,7 +32,13 @@ import {
   deleteProject,
 } from '../../../services/projectService'
 
-import { validateProject } from '../../../validators/projectValidator'
+import {
+  validateProject,
+} from '../../../validators/projectValidator'
+
+/* ========================================
+   PROJECT ACTIONS
+======================================== */
 
 export default function ProjectActions({
   project,
@@ -32,25 +46,41 @@ export default function ProjectActions({
   onChanged,
 }) {
   const navigate = useNavigate()
+
   const triggerRef = useRef(null)
 
   const [open, setOpen] = useState(false)
+
   const [loading, setLoading] = useState(false)
+
   const [position, setPosition] = useState({})
 
+  /* ========================================
+     DROPDOWN POSITIONING
+  ======================================== */
+
   function toggleMenu() {
+    if (loading) return
+
     if (open) {
       setOpen(false)
       return
     }
 
-    const rect = triggerRef.current.getBoundingClientRect()
+    if (!triggerRef.current) return
+
+    const rect =
+      triggerRef.current.getBoundingClientRect()
 
     const menuWidth = 208
+
     const menuHeight = 160
+
     const spacing = 8
 
-    const spaceBelow = window.innerHeight - rect.bottom
+    const spaceBelow =
+      window.innerHeight - rect.bottom
+
     const spaceAbove = rect.top
 
     const openUpward =
@@ -59,7 +89,8 @@ export default function ProjectActions({
 
     const availableHeight = Math.max(
       0,
-      (openUpward ? spaceAbove : spaceBelow) - spacing * 2
+      (openUpward ? spaceAbove : spaceBelow) -
+        spacing * 2
     )
 
     setPosition({
@@ -70,17 +101,28 @@ export default function ProjectActions({
           window.innerWidth - menuWidth - spacing
         )
       ),
-      top: openUpward ? undefined : rect.bottom + spacing,
+
+      top: openUpward
+        ? undefined
+        : rect.bottom + spacing,
+
       bottom: openUpward
         ? window.innerHeight - rect.top + spacing
         : undefined,
+
       width: menuWidth,
+
       maxWidth: 'calc(100vw - 16px)',
+
       maxHeight: availableHeight,
     })
 
     setOpen(true)
   }
+
+  /* ========================================
+     CLOSE DROPDOWN
+  ======================================== */
 
   useEffect(() => {
     if (!open) return
@@ -92,36 +134,78 @@ export default function ProjectActions({
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
         closeMenu()
-        triggerRef.current?.querySelector('button')?.focus()
+
+        triggerRef.current
+          ?.querySelector('button')
+          ?.focus()
       }
     }
 
     function handleScroll(event) {
-      if (event.target?.closest?.('[data-project-menu]')) {
+      if (
+        event.target?.closest?.(
+          '[data-project-menu]'
+        )
+      ) {
         return
       }
 
       closeMenu()
     }
 
-    window.addEventListener('resize', closeMenu)
-    window.addEventListener('scroll', handleScroll, true)
-    document.addEventListener('keydown', handleKeyDown)
+    window.addEventListener(
+      'resize',
+      closeMenu
+    )
+
+    window.addEventListener(
+      'scroll',
+      handleScroll,
+      true
+    )
+
+    document.addEventListener(
+      'keydown',
+      handleKeyDown
+    )
 
     return () => {
-      window.removeEventListener('resize', closeMenu)
-      window.removeEventListener('scroll', handleScroll, true)
-      document.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener(
+        'resize',
+        closeMenu
+      )
+
+      window.removeEventListener(
+        'scroll',
+        handleScroll,
+        true
+      )
+
+      document.removeEventListener(
+        'keydown',
+        handleKeyDown
+      )
     }
   }, [open])
 
+  /* ========================================
+     EDIT PROJECT
+  ======================================== */
+
   function handleEdit() {
     navigate(
-      generatePath(ROUTES.PROJECT_EDIT, {
-        id: project.id,
-      })
+      generatePath(
+        ROUTES.PROJECT_EDIT,
+        {
+          id: project.id,
+        }
+      )
     )
   }
+
+  /* ========================================
+     EXECUTE PROJECT ACTION
+  ======================================== */
 
   async function executeAction(action) {
     if (loading) return
@@ -131,27 +215,42 @@ export default function ProjectActions({
 
     try {
       await action()
+
       await onChanged?.()
+
     } catch (error) {
-      console.error('Project action failed:', error)
+      console.error(
+        'Project action failed:',
+        error
+      )
 
       window.alert(
-        error?.message || 'Unable to complete the action.'
+        error?.message ||
+        'Unable to complete the action.'
       )
+
     } finally {
       setLoading(false)
     }
   }
 
+  /* ========================================
+     PUBLISH PROJECT
+  ======================================== */
+
   function handlePublish() {
     executeAction(async () => {
-      const details = await getProjectById(project.id)
+      const details =
+        await getProjectById(project.id)
 
       if (!details) {
-        throw new Error('Project not found.')
+        throw new Error(
+          'Project not found.'
+        )
       }
 
-      const validation = validateProject(details)
+      const validation =
+        validateProject(details)
 
       if (!validation.isValid) {
         throw new Error(
@@ -163,11 +262,19 @@ export default function ProjectActions({
     })
   }
 
+  /* ========================================
+     UNPUBLISH PROJECT
+  ======================================== */
+
   function handleUnpublish() {
     executeAction(() =>
       unpublishProject(project.id)
     )
   }
+
+  /* ========================================
+     FEATURE PROJECT
+  ======================================== */
 
   function handleFeatured() {
     executeAction(() =>
@@ -178,7 +285,13 @@ export default function ProjectActions({
     )
   }
 
+  /* ========================================
+     DELETE PROJECT
+  ======================================== */
+
   function handleDelete() {
+    if (loading) return
+
     setOpen(false)
 
     const confirmed = window.confirm(
@@ -192,17 +305,40 @@ export default function ProjectActions({
     )
   }
 
-  const menuItemClass = `
-    flex w-full items-center gap-3
-    rounded-control px-3 py-2
-    text-left text-sm
-    hover:bg-black/5
-    disabled:cursor-not-allowed
-    disabled:opacity-50
+  /* ========================================
+     SHARED ACTION STYLES
+  ======================================== */
+
+  const actionButtonClass = `
+    shrink-0
+    bg-white/[0.035]!
+    text-secondary
+    transition-colors duration-100
+    hover:bg-white/[0.09]!
+    hover:border-border-strong
+    hover:text-foreground
   `
+
+  const menuItemClass = `
+    flex w-full items-center gap-2.5
+    rounded-control px-3 py-2
+    text-left text-xs font-medium
+    transition-colors duration-100
+    enabled:hover:bg-white/[0.07]
+    focus-visible:bg-white/[0.07]
+    disabled:cursor-not-allowed
+    disabled:opacity-40
+  `
+
+  /* ========================================
+     ACTION INTERFACE
+  ======================================== */
 
   return (
     <div className="relative flex items-center gap-2">
+
+      {/* Edit Button */}
+
       <Button
         variant="outline"
         size="sm"
@@ -210,11 +346,15 @@ export default function ProjectActions({
         disabled={loading}
         onClick={handleEdit}
         aria-label={`Edit ${project.title}`}
+        className={actionButtonClass}
       >
         {showLabel ? 'Edit project' : 'Edit'}
       </Button>
 
+      {/* More Actions */}
+
       <div ref={triggerRef}>
+
         <Button
           variant="outline"
           size="sm"
@@ -223,19 +363,46 @@ export default function ProjectActions({
           aria-label="Project actions"
           aria-expanded={open}
           onClick={toggleMenu}
+          className={`
+            ${actionButtonClass}
+            h-8! w-8! px-0!
+
+            ${
+              open
+                ? 'bg-white/[0.09]! border-border-strong'
+                : ''
+            }
+          `}
         />
+
       </div>
+
+      {/* Dropdown Portal */}
 
       {open &&
         createPortal(
           <>
+
+            {/* Outside Click Area */}
+
             <button
               type="button"
-              className="fixed inset-0 z-[100] cursor-default bg-transparent"
+              className="
+                fixed inset-0 z-[100]
+                cursor-default bg-transparent
+              "
               aria-label="Close project actions"
               tabIndex={-1}
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false)
+
+                triggerRef.current
+                  ?.querySelector('button')
+                  ?.focus()
+              }}
             />
+
+            {/* Dropdown Container */}
 
             <div
               data-project-menu
@@ -245,30 +412,55 @@ export default function ProjectActions({
               className="
                 fixed z-[101]
                 overflow-y-auto
-                glass-popover
-                rounded-panel border border-white/70
-                p-1
+                rounded-control
+                border border-border
+                bg-[#303036]
+                p-1.5 text-foreground
+                shadow-dropdown
               "
             >
+
+              {/* Publishing Action */}
+
               {project.is_published ? (
+
                 <button
                   type="button"
                   className={menuItemClass}
                   onClick={handleUnpublish}
                 >
-                  <EyeOff size={16} />
+
+                  <EyeOff
+                    size={15}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+
                   Unpublish
+
                 </button>
+
               ) : (
+
                 <button
                   type="button"
                   className={menuItemClass}
                   onClick={handlePublish}
                 >
-                  <Globe size={16} />
+
+                  <Globe
+                    size={15}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+
                   Publish
+
                 </button>
+
               )}
+
+              {/* Featured Action */}
 
               <button
                 type="button"
@@ -276,27 +468,51 @@ export default function ProjectActions({
                 disabled={!project.is_published}
                 onClick={handleFeatured}
               >
-                <Star size={16} />
+
+                <Star
+                  size={15}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
 
                 {project.is_featured
                   ? 'Remove featured'
                   : 'Mark as featured'}
+
               </button>
+
+              {/* Divider */}
 
               <div className="my-1 border-t border-border" />
 
+              {/* Delete Action */}
+
               <button
                 type="button"
-                className={`${menuItemClass} text-danger`}
+                className={`
+                  ${menuItemClass}
+                  text-danger
+                  enabled:hover:bg-danger-light!
+                `}
                 onClick={handleDelete}
               >
-                <Trash2 size={16} />
+
+                <Trash2
+                  size={15}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+
                 Delete project
+
               </button>
+
             </div>
+
           </>,
           document.body
         )}
+
     </div>
   )
 }

@@ -4,7 +4,10 @@ import {
   useState,
 } from 'react'
 
-import { Outlet } from 'react-router-dom'
+import {
+  Outlet,
+  useLocation,
+} from 'react-router-dom'
 
 import Spinner from '../components/ui/Spinner'
 import Sidebar from '../components/layout/Sidebar'
@@ -14,6 +17,10 @@ import MobileSidebar from '../components/layout/MobileSidebar'
 export default function AdminLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] =
     useState(false)
+
+  const { pathname } = useLocation()
+
+  /* Mobile Menu Management */
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(
@@ -59,7 +66,9 @@ export default function AdminLayout() {
           p-3 lg:block
         "
       >
+
         <Sidebar />
+
       </div>
 
       {/* Mobile Sidebar */}
@@ -69,7 +78,7 @@ export default function AdminLayout() {
         onClose={closeMobileMenu}
       />
 
-      {/* Workspace */}
+      {/* Main Workspace */}
 
       <div
         className="
@@ -113,19 +122,35 @@ export default function AdminLayout() {
               "
             >
 
+              {/* Lazy Loading */}
+
               <Suspense
                 fallback={
                   <div
                     className="
+                      motion-fade
                       flex min-h-[50vh]
                       items-center justify-center
                     "
                   >
+
                     <Spinner label="Loading page..." />
+
                   </div>
                 }
               >
-                <Outlet />
+
+                {/* Animated Page Transition */}
+
+                <div
+                  key={pathname}
+                  className="motion-page min-w-0"
+                >
+
+                  <Outlet />
+
+                </div>
+
               </Suspense>
 
             </div>

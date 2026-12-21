@@ -6,6 +6,10 @@ import { cn } from '../../utils/cn'
 
 import { formatNumber } from '../../utils/formatters'
 
+/* ========================================
+   STATISTICS CARD
+======================================== */
+
 export default function StatCard({
   title,
   value,
@@ -14,7 +18,13 @@ export default function StatCard({
   loading = false,
 }) {
   return (
-    <Card className="h-full">
+    <Card
+      className="
+        group h-full min-w-0
+        transition-colors duration-100
+        hover:border-border-strong
+      "
+    >
 
       <CardContent
         className="
@@ -38,10 +48,14 @@ export default function StatCard({
               min-w-0 text-xs
               font-semibold leading-relaxed
               text-secondary
+              transition-colors duration-100
+              group-hover:text-foreground
             "
           >
             {title}
           </h2>
+
+          {/* Statistic Icon */}
 
           {Icon && (
             <div
@@ -50,6 +64,8 @@ export default function StatCard({
                 items-center justify-center
                 rounded-control
                 bg-white/[0.04]
+                transition-colors duration-100
+                group-hover:bg-white/[0.09]
               "
             >
 
@@ -73,13 +89,14 @@ export default function StatCard({
         <div>
 
           {loading ? (
+
             <div
               role="status"
               className="
                 h-9 w-16 max-w-full
                 animate-pulse
                 rounded-control
-                bg-white/10
+                bg-white/[0.07]
               "
             >
 
@@ -88,7 +105,9 @@ export default function StatCard({
               </span>
 
             </div>
+
           ) : (
+
             <p
               className="
                 text-[30px] font-medium
@@ -99,6 +118,7 @@ export default function StatCard({
             >
               {formatNumber(value)}
             </p>
+
           )}
 
         </div>

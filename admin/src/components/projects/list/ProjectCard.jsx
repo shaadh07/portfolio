@@ -1,4 +1,3 @@
-
 import { Star } from 'lucide-react'
 
 import ProjectActions from './ProjectActions'
@@ -7,6 +6,10 @@ import ProjectStatusBadge from './ProjectStatusBadge'
 
 import { formatDate } from '../../../utils/formatters'
 
+/* ========================================
+   PROJECT CARD
+======================================== */
+
 export default function ProjectCard({
   project,
   onChanged,
@@ -14,63 +17,79 @@ export default function ProjectCard({
   return (
     <article
       className="
-        glass-panel
-        min-w-0 rounded-panel p-4
-        transition-shadow duration-300
-        hover:shadow-dropdown
+        flex h-full min-w-0 flex-col
+        rounded-panel
+        border border-border
+        bg-white/[0.025]
+        p-3.5 shadow-panel
+        transition-colors duration-100
+        hover:bg-white/[0.045]
+        hover:border-border-strong
+        focus-within:border-border-strong
       "
     >
-      {/* Project information */}
+
+      {/* Project Information */}
 
       <div className="flex items-start gap-3">
+
         <ProjectThumbnail
           src={project.coverImageSrc}
           title={project.title}
+          className="h-14 w-18"
         />
 
         <div className="min-w-0 flex-1">
+
           <h3
             className="
-              truncate text-sm
-              font-semibold text-foreground
+              line-clamp-2 break-words
+              text-sm font-semibold
+              leading-relaxed
+              text-foreground
             "
             title={project.title}
           >
             {project.title}
           </h3>
 
-          <p
-            className="
-              mt-1 truncate
-              text-xs text-secondary
-            "
-          >
-            {project.project_type ||
-              'Uncategorized'}
-          </p>
+          {project.project_type && (
+            <p
+              className="
+                mt-1 truncate
+                text-xs text-secondary
+              "
+            >
+              {project.project_type}
+            </p>
+          )}
 
-          <p
-            className="
-              mt-1 line-clamp-2
-              break-words text-xs
-              text-muted
-            "
-          >
-            {project.subtitle ||
-              project.slug ||
-              'No description'}
-          </p>
+          {project.subtitle && (
+            <p
+              className="
+                mt-1 line-clamp-2
+                break-words text-xs
+                text-muted
+              "
+            >
+              {project.subtitle}
+            </p>
+          )}
+
         </div>
+
       </div>
 
-      {/* Project status */}
+      {/* Project Status */}
 
       <div
         className="
-          mt-4 flex flex-wrap
-          items-center gap-3
+          mt-3 mb-3
+          flex flex-wrap
+          items-center gap-2.5
         "
       >
+
         <ProjectStatusBadge
           isPublished={project.is_published}
         />
@@ -83,37 +102,43 @@ export default function ProjectCard({
               font-medium text-warning
             "
           >
+
             <Star
-              size={14}
+              size={13}
               fill="currentColor"
+              strokeWidth={1.7}
               aria-hidden="true"
             />
 
             Featured
+
           </span>
         )}
+
       </div>
 
-      {/* Footer and actions */}
+      {/* Footer and Actions */}
 
       <div
         className="
-          mt-4 flex flex-wrap
+          mt-auto flex flex-wrap
           items-center justify-between
           gap-3 border-t
           border-border pt-3
         "
       >
-        <p className="text-xs text-muted">
+
+        <p className="text-[11px] text-muted">
           Updated {formatDate(project.updated_at)}
         </p>
 
         <ProjectActions
           project={project}
           onChanged={onChanged}
-          showLabel
         />
+
       </div>
+
     </article>
   )
 }

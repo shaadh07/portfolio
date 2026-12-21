@@ -17,7 +17,7 @@
   --color-primary-hover: #e4e4e7;
   --color-primary-foreground: #202125;
 
-  /* Background and Surfaces */
+  /* Surfaces */
 
   --color-background: #202125;
   --color-surface: #35353b;
@@ -28,7 +28,7 @@
   --color-border: rgb(255 255 255 / 0.12);
   --color-border-strong: rgb(255 255 255 / 0.22);
 
-  /* Text Colors */
+  /* Text */
 
   --color-foreground: #f1f0ef;
   --color-secondary: #c5c3ca;
@@ -55,10 +55,27 @@
   --color-chart-projects: #b29af5;
   --color-chart-resume: #f1c078;
   --color-chart-certificates: #82d6a3;
+
   --color-chart-grid: rgb(255 255 255 / 0.09);
   --color-chart-text: #bcbac3;
 
-  /* Layout Dimensions */
+  /* Calendar Colors */
+
+  --color-event-project: #86a9ff;
+  --color-event-personal: #b29af5;
+  --color-event-reminder: #f1c078;
+  --color-event-portfolio: #64d8c9;
+  --color-event-deadline: #fca5a5;
+
+  /* Notes Colors */
+
+  --color-note-default: #c5c3ca;
+  --color-note-blue: #86a9ff;
+  --color-note-purple: #b29af5;
+  --color-note-green: #82d6a3;
+  --color-note-amber: #f1c078;
+
+  /* Layout */
 
   --spacing-sidebar: 14rem;
   --spacing-topbar: 3.75rem;
@@ -88,7 +105,6 @@
 @layer base {
   :root {
     font-family: var(--font-sans);
-
     color: var(--color-foreground);
     background-color: var(--color-background);
 
@@ -98,6 +114,14 @@
 
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+
+    /* Motion Configuration */
+
+    --motion-fast: 80ms;
+    --motion-normal: 100ms;
+    --motion-slow: 120ms;
+
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   *,
@@ -160,7 +184,7 @@
   }
 
   select option {
-    background-color: #35353b;
+    background-color: var(--color-surface);
     color: var(--color-foreground);
   }
 
@@ -201,7 +225,72 @@
 }
 
 /* ========================================
-   SMOKED GLASS THEME
+   MOTION KEYFRAMES
+======================================== */
+
+/* Fast Page Entrance */
+
+@keyframes quick-appear {
+  from { opacity: 0.85; }
+  to { opacity: 1; }
+}
+
+/* Modal Entrance */
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Sidebar Entrance */
+
+@keyframes sidebar-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Fade Effect */
+
+@keyframes fade-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Navigation Indicator */
+
+@keyframes indicator-enter {
+  from {
+    opacity: 0;
+    scale: 1 0.4;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1 1;
+  }
+}
+
+/* ========================================
+   SMOKED GLASS COMPONENTS
 ======================================== */
 
 @layer components {
@@ -240,7 +329,7 @@
   .glass-topbar,
   .glass-dialog,
   .glass-popover {
-    background-color: #35353b;
+    background-color: var(--color-surface);
 
     border: 1px solid var(--color-border);
 
@@ -262,7 +351,7 @@
       );
   }
 
-  /* Floating Sidebar */
+  /* Sidebar */
 
   .glass-sidebar {
     border-radius: var(--radius-panel);
@@ -281,30 +370,32 @@
     border-radius: var(--radius-panel);
   }
 
-  /* Dialogs and Dropdowns */
+  /* Dialogs */
 
   .glass-dialog {
     border-radius: var(--radius-dialog);
     box-shadow: var(--shadow-dialog);
   }
 
+  /* Dropdowns */
+
   .glass-popover {
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-dropdown);
+
+    animation: fade-enter 100ms ease-out;
   }
 
   /* Form Fields */
 
   .glass-input {
     color: var(--color-foreground);
-
     background-color: rgb(255 255 255 / 0.045);
-
     border-color: var(--color-border);
 
     transition:
-      background-color 150ms ease,
-      border-color 150ms ease;
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease;
   }
 
   .glass-input:hover {
@@ -323,8 +414,8 @@
   .glass-mobile-menu::backdrop {
     background-color: rgb(0 0 0 / 0.55);
 
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
   }
 
   /* Glass Rendering */
@@ -335,39 +426,111 @@
   ) {
 
     .glass-panel {
-      background-color: rgb(70 68 75 / 0.65);
+      background-color: rgb(66 64 71 / 0.88);
 
-      -webkit-backdrop-filter: blur(24px);
-      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
     .glass-sidebar {
       background-color: rgb(37 36 41 / 0.82);
 
-      -webkit-backdrop-filter: blur(28px);
-      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
     }
 
     .glass-topbar {
       background-color: rgb(53 52 59 / 0.40);
 
-      -webkit-backdrop-filter: blur(24px);
-      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
     }
 
     .glass-dialog,
     .glass-popover {
       background-color: rgb(51 50 57 / 0.96);
 
-      -webkit-backdrop-filter: blur(24px);
-      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
     }
+  }
+
+  /* ========================================
+     OPTIMIZED MOTION COMPONENTS
+  ======================================== */
+
+  .motion-page {
+    animation: quick-appear 100ms ease-out;
+  }
+
+  .motion-panel {
+    animation: none;
+  }
+
+  .motion-fade {
+    animation: fade-enter 80ms ease-out;
+  }
+
+  .motion-card {
+    transition:
+      background-color 100ms ease,
+      border-color 100ms ease;
+  }
+
+  @media (hover: hover) {
+    .motion-card:hover {
+      border-color: rgb(255 255 255 / 0.20);
+    }
+  }
+
+  .glass-modal[open] {
+    animation: fade-enter 100ms ease-out;
+  }
+
+  .glass-modal[open]::backdrop,
+  .glass-mobile-menu[open]::backdrop {
+    animation: fade-enter 80ms ease-out;
+  }
+
+  .glass-mobile-menu[open] .glass-sidebar {
+    animation: sidebar-enter 120ms ease-out;
+  }
+
+  .glass-sidebar nav a[aria-current="page"]
+    > span[aria-hidden="true"] {
+    animation: indicator-enter 100ms ease-out;
+  }
+
+  button.rounded-control:not(:disabled) {
+    transition-property:
+      background-color,
+      border-color,
+      color,
+      opacity;
+
+    transition-duration: 100ms;
+  }
+
+  button.rounded-control:not(:disabled):active {
+    opacity: 0.85;
+    scale: 1;
+  }
+
+  .motion-calendar-next,
+  .motion-calendar-previous {
+    animation: fade-enter 90ms ease-out;
+  }
+
+  .motion-note {
+    animation: quick-appear 90ms ease-out;
   }
 }
 
 /* ========================================
    ACCESSIBILITY
 ======================================== */
+
+/* Reduced Transparency */
 
 @media (prefers-reduced-transparency: reduce) {
 
@@ -377,12 +540,20 @@
   .glass-dialog,
   .glass-popover,
   .glass-input {
-    background-color: #35353b;
+    background-color: var(--color-surface);
 
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+
+  .glass-modal::backdrop,
+  .glass-mobile-menu::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
+
+/* Reduced Motion */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -393,5 +564,94 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .motion-page,
+  .motion-panel,
+  .motion-fade,
+  .motion-card,
+  .motion-calendar-next,
+  .motion-calendar-previous,
+  .motion-note,
+  .glass-popover,
+  .glass-modal[open],
+  .glass-mobile-menu[open] .glass-sidebar {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .motion-card:hover {
+    transform: none;
+  }
+
+  button.rounded-control:not(:disabled):active {
+    scale: 1;
+  }
+}
+
+/* ========================================
+   LOGIN SUCCESS ANIMATION
+======================================== */
+
+@keyframes success-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes success-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.login-success-panel {
+  animation:
+    dialog-enter 280ms var(--motion-ease);
+}
+
+.login-success-icon {
+  animation:
+    success-glow 300ms var(--motion-ease);
+}
+
+.login-success-ring {
+  stroke: var(--color-success);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+
+  animation:
+    success-draw 350ms ease forwards;
+}
+
+.login-success-tick {
+  stroke: var(--color-success);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+
+  animation:
+    success-draw 300ms 300ms ease forwards;
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .login-success-panel,
+  .login-success-icon,
+  .login-success-ring,
+  .login-success-tick {
+    animation: none !important;
+    stroke-dashoffset: 0;
   }
 }

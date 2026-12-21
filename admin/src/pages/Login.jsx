@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 
 import {
@@ -14,14 +14,141 @@ import {
 
 import useAuth from '../hooks/useAuth'
 
+/* Login Success Popup */
+
+function LoginSuccess() {
+  return (
+    <main
+      className="
+        admin-glass-background
+        flex min-h-dvh
+        items-center justify-center
+        px-5 py-10
+      "
+    >
+
+      <section
+        role="status"
+        aria-live="polite"
+        className="
+          login-success-panel
+          glass-dialog
+          flex w-full max-w-xs
+          flex-col items-center
+          justify-center
+          gap-6 px-8 py-10
+          text-center
+        "
+      >
+
+        {/* Animated Success Icon */}
+
+        <svg
+          viewBox="0 0 100 100"
+          className="login-success-icon h-24 w-24"
+          fill="none"
+          aria-hidden="true"
+        >
+
+          {/* Soft Green Background */}
+
+          <circle
+            cx="50"
+            cy="50"
+            r="40"
+            fill="var(--color-success)"
+            fillOpacity="0.035"
+          />
+
+          {/* Animated Circle */}
+
+          <circle
+            cx="50"
+            cy="50"
+            r="40"
+            pathLength="100"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            className="login-success-ring"
+          />
+
+          {/* Animated Tick */}
+
+          <path
+            d="M30 51 L44 65 L70 38"
+            pathLength="100"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="login-success-tick"
+          />
+
+        </svg>
+
+        {/* Success Message */}
+
+        <h2
+          className="
+            motion-fade
+            text-lg font-semibold
+            tracking-tight
+            text-foreground
+          "
+        >
+          Access granted
+        </h2>
+
+      </section>
+
+    </main>
+  )
+}
+
+/* Login Page */
+
 export default function Login() {
   const { user, isAdmin, loading, login } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
+
+  const [showPassword, setShowPassword] =
+    useState(false)
+
+  const [submitting, setSubmitting] =
+    useState(false)
+
   const [error, setError] = useState('')
+
+  const [loginSucceeded, setLoginSucceeded] =
+    useState(false)
+
+  const [successFinished, setSuccessFinished] =
+    useState(false)
+
+  /* Success Popup State */
+
+  const showSuccess =
+    !loading &&
+    !submitting &&
+    Boolean(user) &&
+    isAdmin &&
+    loginSucceeded &&
+    !successFinished
+
+  /* Automatic Dashboard Redirect */
+
+  useEffect(() => {
+    if (!showSuccess) return
+
+    const timer = window.setTimeout(() => {
+      setSuccessFinished(true)
+    }, 1200)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [showSuccess])
 
   /* Login Submission */
 
@@ -32,11 +159,15 @@ export default function Login() {
 
     setError('')
     setSubmitting(true)
+    setLoginSucceeded(false)
+    setSuccessFinished(false)
 
     try {
       await login(email.trim(), password)
 
       setPassword('')
+      setShowPassword(false)
+      setLoginSucceeded(true)
     } catch (error) {
       console.error('Login failed:', error)
 
@@ -56,8 +187,8 @@ export default function Login() {
         role="status"
         className="
           admin-glass-background
-          flex min-h-dvh items-center
-          justify-center
+          flex min-h-dvh
+          items-center justify-center
         "
       >
 
@@ -76,11 +207,24 @@ export default function Login() {
     )
   }
 
-  /* Redirect Authenticated Admin */
+  /* Successful Manual Login */
 
-  if (user && isAdmin) {
+  if (showSuccess) {
+    return <LoginSuccess />
+  }
+
+  /* Existing Session or Completed Animation */
+
+  if (
+    user &&
+    isAdmin &&
+    !submitting &&
+    (!loginSucceeded || successFinished)
+  ) {
     return <Navigate to="/" replace />
   }
+
+  /* Login Interface */
 
   return (
     <main
@@ -92,9 +236,14 @@ export default function Login() {
       "
     >
 
-      {/* Portfolio Studio Brand */}
+      {/* Brand */}
 
-      <div className="mb-6 flex items-center gap-3">
+      <div
+        className="
+          motion-fade
+          mb-6 flex items-center gap-3
+        "
+      >
 
         <div
           className="
@@ -118,7 +267,8 @@ export default function Login() {
         <span
           className="
             text-lg font-extrabold
-            tracking-tight text-foreground
+            tracking-tight
+            text-foreground
           "
         >
           Portfolio Studio
@@ -131,7 +281,7 @@ export default function Login() {
       <section
         aria-labelledby="login-heading"
         className="
-          glass-panel
+          motion-panel glass-panel
           w-full max-w-sm
           rounded-2xl
           p-6 sm:p-8
@@ -162,6 +312,7 @@ export default function Login() {
           <div
             role="alert"
             className="
+              motion-fade
               mb-5 flex items-start gap-3
               rounded-control
               border border-danger/20
@@ -352,7 +503,7 @@ export default function Login() {
 
           </div>
 
-          {/* Submit Button */}
+          {/* Sign In Button */}
 
           <button
             type="submit"
@@ -367,7 +518,6 @@ export default function Login() {
               text-primary-foreground
               transition-all duration-200
               hover:bg-primary-hover
-              active:opacity-90
               disabled:cursor-not-allowed
               disabled:opacity-50
             "

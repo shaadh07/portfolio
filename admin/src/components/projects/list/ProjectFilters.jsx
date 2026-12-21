@@ -1,4 +1,3 @@
-
 import {
   Search,
   X,
@@ -13,26 +12,42 @@ import {
   PROJECT_SORT_OPTIONS,
 } from '../../../constants/project'
 
-/* ==========================================
-   Shared Select Styling
-========================================== */
+/* ========================================
+   SHARED FIELD STYLING
+======================================== */
 
-const selectClassName = `
-  h-10 w-full
+const fieldClassName = `
+  h-9 w-full
   rounded-control
   border border-border
-  glass-input px-3
-  text-sm text-foreground
+  bg-black/10
+  text-xs text-foreground
   outline-none
-  transition-colors
-  focus:border-primary
+  transition-colors duration-100
+
+  hover:bg-white/[0.045]
+  hover:border-border-strong
+
+  focus:bg-white/[0.06]
+  focus:border-info
   focus:ring-2
-  focus:ring-primary/15
+  focus:ring-info/10
 `
 
-/* ==========================================
-   Project Filters
-========================================== */
+const selectClassName = `
+  ${fieldClassName}
+  cursor-pointer px-3
+`
+
+const labelClassName = `
+  mb-1.5 block
+  text-xs font-medium
+  text-secondary
+`
+
+/* ========================================
+   PROJECT FILTERS
+======================================== */
 
 export default function ProjectFilters({
   search = '',
@@ -54,38 +69,47 @@ export default function ProjectFilters({
   return (
     <div
       className="
-        space-y-4 border-b
-        border-border p-4 sm:p-5
+        space-y-3
+        border-b border-border
+        px-4 py-3.5
       "
     >
+
+      {/* Filter Grid */}
+
       <div
         className="
           grid grid-cols-1
-          gap-3 sm:grid-cols-2
-          2xl:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr]
+          items-end gap-3
+          sm:grid-cols-2
+          xl:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr]
         "
       >
-        {/* Search */}
+
+        {/* Search Projects */}
 
         <div className="min-w-0">
+
           <label
             htmlFor="project-search"
-            className="
-              mb-1.5 block text-xs
-              font-medium text-secondary
-            "
+            className={labelClassName}
           >
             Search projects
           </label>
 
-          <div className="relative">
+          <div className="relative group">
+
             <Search
-              size={16}
+              size={15}
+              strokeWidth={1.7}
               aria-hidden="true"
               className="
                 pointer-events-none
                 absolute left-3 top-1/2
-                -translate-y-1/2 text-muted
+                -translate-y-1/2
+                text-muted
+                transition-colors duration-100
+                group-focus-within:text-info
               "
             />
 
@@ -93,55 +117,60 @@ export default function ProjectFilters({
               id="project-search"
               type="text"
               value={search}
+              autoComplete="off"
+              placeholder="Search projects..."
               onChange={(event) =>
                 onSearchChange(event.target.value)
               }
-              placeholder="Search projects..."
-              className="
-                h-10 w-full rounded-control
-                border border-border
-                glass-input pl-10 pr-10
-                text-sm text-foreground
-                outline-none
+              className={`
+                ${fieldClassName}
+                pl-9 pr-9
                 placeholder:text-muted
-                transition-colors
-                focus:border-primary
-                focus:ring-2
-                focus:ring-primary/15
-              "
+              `}
             />
+
+            {/* Clear Search */}
 
             {search && (
               <button
                 type="button"
                 aria-label="Clear search"
                 title="Clear search"
-                onClick={() => onSearchChange('')}
+                onClick={() =>
+                  onSearchChange('')
+                }
                 className="
                   absolute right-2 top-1/2
-                  flex h-7 w-7
+                  flex h-6 w-6
                   -translate-y-1/2
                   items-center justify-center
-                  rounded-control text-muted
-                  hover:bg-surface-muted
+                  rounded-md text-muted
+                  transition-colors duration-100
+                  hover:bg-white/[0.08]
                   hover:text-foreground
                 "
               >
-                <X size={15} />
+
+                <X
+                  size={14}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+
               </button>
             )}
+
           </div>
+
         </div>
 
-        {/* Publishing status */}
+        {/* Publishing Status */}
 
         <div className="min-w-0">
+
           <label
             htmlFor="project-status-filter"
-            className="
-              mb-1.5 block text-xs
-              font-medium text-secondary
-            "
+            className={labelClassName}
           >
             Publishing status
           </label>
@@ -154,6 +183,7 @@ export default function ProjectFilters({
             }
             className={selectClassName}
           >
+
             {PUBLISH_STATUSES.map((option) => (
               <option
                 key={option.value}
@@ -162,18 +192,18 @@ export default function ProjectFilters({
                 {option.label}
               </option>
             ))}
+
           </select>
+
         </div>
 
-        {/* Featured filter */}
+        {/* Featured Filter */}
 
         <div className="min-w-0">
+
           <label
             htmlFor="project-featured-filter"
-            className="
-              mb-1.5 block text-xs
-              font-medium text-secondary
-            "
+            className={labelClassName}
           >
             Featured
           </label>
@@ -186,6 +216,7 @@ export default function ProjectFilters({
             }
             className={selectClassName}
           >
+
             {FEATURED_FILTERS.map((option) => (
               <option
                 key={option.value}
@@ -194,18 +225,18 @@ export default function ProjectFilters({
                 {option.label}
               </option>
             ))}
+
           </select>
+
         </div>
 
-        {/* Sorting */}
+        {/* Sort Projects */}
 
         <div className="min-w-0">
+
           <label
             htmlFor="project-sort"
-            className="
-              mb-1.5 block text-xs
-              font-medium text-secondary
-            "
+            className={labelClassName}
           >
             Sort by
           </label>
@@ -218,6 +249,7 @@ export default function ProjectFilters({
             }
             className={selectClassName}
           >
+
             {PROJECT_SORT_OPTIONS.map((option) => (
               <option
                 key={option.value}
@@ -226,24 +258,40 @@ export default function ProjectFilters({
                 {option.label}
               </option>
             ))}
+
           </select>
+
         </div>
+
       </div>
 
-      {/* Reset filters */}
+      {/* Reset Filters */}
 
       {canReset && (
-        <div className="flex justify-end">
+        <div
+          className="
+            flex items-center
+            justify-end
+          "
+        >
+
           <Button
             variant="ghost"
             size="sm"
             icon={RotateCcw}
             onClick={onReset}
+            className="
+              transition-colors duration-100
+              hover:bg-white/[0.07]!
+              hover:text-foreground
+            "
           >
             Reset filters
           </Button>
+
         </div>
       )}
+
     </div>
   )
 }

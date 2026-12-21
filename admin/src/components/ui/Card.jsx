@@ -3,6 +3,8 @@ import { cn } from '../../utils/cn'
 export default function Card({
   children,
   className,
+  animated = false,
+  hoverable = false,
   ...props
 }) {
   return (
@@ -12,6 +14,10 @@ export default function Card({
         'glass-panel',
         'min-w-0 rounded-panel',
         'text-foreground',
+
+        animated && 'motion-panel',
+        hoverable && 'motion-card',
+
         className
       )}
     >

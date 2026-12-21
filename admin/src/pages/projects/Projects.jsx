@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -17,11 +16,12 @@ import {
 
 import PageHeader from '../../components/ui/PageHeader'
 import Button from '../../components/ui/Button'
+
 import Card, {
   CardHeader,
 } from '../../components/ui/Card'
-import EmptyState from '../../components/ui/EmptyState'
 
+import EmptyState from '../../components/ui/EmptyState'
 import StatCard from '../../components/dashboard/StatCard'
 
 import ProjectTable from '../../components/projects/list/ProjectTable'
@@ -33,9 +33,9 @@ import useProjects from '../../hooks/useProjects'
 
 import { ROUTES } from '../../constants/routes'
 
-/* ==========================================
-   Project Statistics Configuration
-========================================== */
+/* ========================================
+   PROJECT STATISTICS
+======================================== */
 
 const statistics = [
   {
@@ -60,9 +60,9 @@ const statistics = [
   },
 ]
 
-/* ==========================================
-   Default Filters
-========================================== */
+/* ========================================
+   DEFAULT FILTERS
+======================================== */
 
 const DEFAULT_FILTERS = {
   search: '',
@@ -71,20 +71,16 @@ const DEFAULT_FILTERS = {
   sort: 'updated-desc',
 }
 
-/* ==========================================
-   Projects Page
-========================================== */
+/* ========================================
+   PROJECTS PAGE
+======================================== */
 
 export default function Projects() {
   const navigate = useNavigate()
 
-  /* Filter state */
-
   const [filters, setFilters] = useState(
     DEFAULT_FILTERS
   )
-
-  /* Project data */
 
   const {
     projects,
@@ -98,7 +94,7 @@ export default function Projects() {
   } = useProjects(filters)
 
   /* ========================================
-     Event Handlers
+     EVENT HANDLERS
   ======================================== */
 
   function handleCreateProject() {
@@ -117,35 +113,60 @@ export default function Projects() {
   }
 
   /* ========================================
-     Page Interface
+     PAGE LAYOUT
   ======================================== */
 
   return (
-    <div className="min-w-0">
+    <div
+      className="
+        grid min-w-0
+        grid-cols-1 gap-6
+      "
+    >
 
-      {/* Page header */}
+      {/* Page Header */}
 
       <PageHeader
         title="Projects"
+        className="
+          mb-0!
+          w-full flex-row!
+          items-center!
+          justify-between!
+          gap-4!
+        "
         actions={
           <Button
+            size="sm"
             icon={Plus}
             onClick={handleCreateProject}
+            className="
+              shrink-0 whitespace-nowrap
+              transition-[background-color,transform]
+              duration-100
+              active:scale-[0.98]
+              motion-reduce:transform-none
+            "
           >
             Add project
           </Button>
         }
       />
 
-      {/* Project statistics */}
+      {/* ====================================
+          PROJECT STATISTICS
+      ==================================== */}
 
-      <div
+      <section
+        aria-label="Project statistics"
         className="
-          mb-6 grid grid-cols-1
-          gap-4 sm:grid-cols-2
+          grid min-w-0
+          grid-cols-1 gap-4
+          sm:grid-cols-2
           xl:grid-cols-4
         "
       >
+
         {statistics.map((stat) => (
           <StatCard
             key={stat.key}
@@ -156,18 +177,28 @@ export default function Projects() {
                 : counts[stat.key]
             }
             icon={stat.icon}
-            loading={loading && !lastUpdated}
+            loading={
+              loading && !lastUpdated
+            }
           />
         ))}
-      </div>
 
-      {/* Projects listing */}
+      </section>
+
+      {/* ====================================
+          PROJECT LISTING
+      ==================================== */}
 
       <Card className="min-w-0 overflow-hidden">
 
-        {/* Listing header */}
+        {/* Listing Header */}
 
-        <CardHeader>
+        <CardHeader
+          className="
+            px-4! py-3!
+          "
+        >
+
           <div
             className="
               flex flex-wrap
@@ -175,17 +206,15 @@ export default function Projects() {
               gap-3
             "
           >
-            <div>
-              <h2
-                className="
-                  text-base font-semibold
-                  text-foreground
-                "
-              >
-                All projects
-              </h2>
 
-            </div>
+            <h2
+              className="
+                text-sm font-semibold
+                text-foreground
+              "
+            >
+              All projects
+            </h2>
 
             <Button
               variant="outline"
@@ -193,13 +222,23 @@ export default function Projects() {
               icon={RefreshCw}
               loading={loading}
               onClick={refresh}
+              className="
+                bg-white/[0.035]!
+                text-secondary
+                transition-colors duration-100
+                hover:bg-white/[0.09]!
+                hover:text-foreground
+                hover:border-border-strong
+              "
             >
               Refresh
             </Button>
+
           </div>
+
         </CardHeader>
 
-        {/* Search and filter controls */}
+        {/* Search and Filters */}
 
         <ProjectFilters
           search={filters.search}
@@ -221,73 +260,71 @@ export default function Projects() {
           onReset={handleResetFilters}
         />
 
-        {/* Loading state */}
+        {/* ==================================
+            LOADING STATE
+        ================================== */}
 
         {loading ? (
+
           <ProjectListSkeleton rows={5} />
 
         ) : error ? (
 
-          /* Error state */
+          /* Error State */
 
           <div
             role="alert"
             className="
               flex flex-col items-center
-              px-6 py-14 text-center
+              px-6 py-10 text-center
             "
           >
+
             <div
               className="
-                mb-4 flex h-14 w-14
+                mb-3 flex h-12 w-12
                 items-center justify-center
                 rounded-panel bg-danger-light
               "
             >
+
               <AlertCircle
-                size={26}
+                size={23}
                 className="text-danger"
+                aria-hidden="true"
               />
+
             </div>
 
-            <h3
-              className="
-                font-semibold
-                text-foreground
-              "
-            >
+            <h3 className="font-semibold text-foreground">
               Unable to load projects
             </h3>
 
-            <p
-              className="
-                mt-2 max-w-sm
-                text-sm text-muted
-              "
-            >
+            <p className="mt-2 max-w-sm text-xs text-muted">
               {error}
             </p>
 
             <Button
-              className="mt-5"
+              className="mt-4"
               variant="outline"
+              size="sm"
               icon={RefreshCw}
               onClick={refresh}
             >
               Try again
             </Button>
+
           </div>
 
         ) : projects.length === 0 ? (
 
-          /* Empty and no-results states */
+          /* Empty States */
 
           counts.totalProjects === 0 ? (
 
             <EmptyState
               icon={FolderKanban}
               title="No projects yet"
-              description="Create your first project to start building your portfolio."
               actionLabel="Create project"
               actionIcon={Plus}
               onAction={handleCreateProject}
@@ -298,7 +335,6 @@ export default function Projects() {
             <EmptyState
               icon={SearchX}
               title="No matching projects"
-              description="Try changing your search terms or filters to find the projects you are looking for."
               actionLabel="Reset filters"
               actionIcon={RotateCcw}
               onAction={handleResetFilters}
@@ -308,25 +344,28 @@ export default function Projects() {
 
         ) : (
 
-          /* Project records */
+          /* Project Records */
 
           <>
-            {/* Desktop table */}
 
-            <ProjectTable 
-            projects={projects} 
-            onChanged={refresh} />
+            {/* Desktop Project Table */}
 
-            {/* Mobile and tablet cards */}
+            <ProjectTable
+              projects={projects}
+              onChanged={refresh}
+            />
+
+            {/* Mobile and Tablet Cards */}
 
             <div
               className="
                 grid grid-cols-1
-                gap-4 p-4
+                gap-3 p-4
                 sm:grid-cols-2
                 lg:hidden
               "
             >
+
               {projects.map((project) => (
                 <ProjectCard
                   key={project.id}
@@ -334,24 +373,33 @@ export default function Projects() {
                   onChanged={refresh}
                 />
               ))}
+
             </div>
+
           </>
+
         )}
 
-        {/* Listing footer */}
+        {/* ==================================
+            LISTING FOOTER
+        ================================== */}
 
         {!loading && !error && (
           <div
             className="
               flex flex-wrap
               items-center justify-between
-              gap-2 border-t
-              border-border px-5 py-4
+              gap-2 border-t border-border
+              px-4 py-3
             "
           >
+
             <p
               aria-live="polite"
-              className="text-xs text-muted"
+              className="
+                text-xs text-muted
+                tabular-nums
+              "
             >
               Showing {resultCount} of{' '}
               {counts.totalProjects}{' '}
@@ -365,25 +413,31 @@ export default function Projects() {
                 Filters applied
               </span>
             )}
+
           </div>
         )}
+
       </Card>
 
-      {/* Database connection status */}
+      {/* ====================================
+          DATABASE CONNECTION STATUS
+      ==================================== */}
 
       <div
         className="
-          mt-4 flex flex-wrap
+          -mt-2 flex flex-wrap
           items-center justify-between
-          gap-2 text-xs text-muted
+          gap-2 text-[11px] text-muted
         "
       >
+
         <div
           role="status"
           className="flex items-center gap-2"
         >
+
           <Database
-            size={14}
+            size={13}
             className={
               loading
                 ? 'text-muted'
@@ -391,6 +445,7 @@ export default function Projects() {
                   ? 'text-danger'
                   : 'text-success'
             }
+            aria-hidden="true"
           />
 
           {loading
@@ -398,11 +453,14 @@ export default function Projects() {
             : error
               ? 'Project data unavailable'
               : 'Connected to Supabase'}
+
         </div>
 
         {lastUpdated && (
-          <span>
+          <span className="tabular-nums">
+
             Last refreshed:{' '}
+
             {lastUpdated.toLocaleTimeString(
               'en-GB',
               {
@@ -411,9 +469,12 @@ export default function Projects() {
                 second: '2-digit',
               }
             )}
+
           </span>
         )}
+
       </div>
+
     </div>
   )
 }

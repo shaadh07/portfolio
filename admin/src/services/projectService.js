@@ -40,6 +40,7 @@ const PROJECT_LIST_SELECT = `
   project_year,
   project_status,
   cover_image_url,
+  cover_image_path,
   github_url,
   live_url,
   is_published,
