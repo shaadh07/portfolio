@@ -1,5 +1,9 @@
 import { cn } from '../../utils/cn'
 
+/* ========================================
+   CARD COMPONENT
+======================================== */
+
 export default function Card({
   children,
   className,
@@ -11,12 +15,24 @@ export default function Card({
     <div
       {...props}
       className={cn(
+        /* Glass Surface */
+
         'glass-panel',
         'min-w-0 rounded-panel',
         'text-foreground',
 
+        /* Entrance Motion */
+
         animated && 'motion-panel',
-        hoverable && 'motion-card',
+
+        /* Interactive Motion */
+
+        hoverable && [
+          'motion-card',
+          'focus-within:border-border-strong',
+        ].join(' '),
+
+        /* Custom Styles */
 
         className
       )}
@@ -25,6 +41,10 @@ export default function Card({
     </div>
   )
 }
+
+/* ========================================
+   CARD HEADER
+======================================== */
 
 export function CardHeader({
   children,
@@ -35,8 +55,10 @@ export function CardHeader({
     <div
       {...props}
       className={cn(
-        'px-4 py-3.5',
+        'min-w-0',
         'border-b border-border',
+        'px-4 py-3.5',
+
         className
       )}
     >
@@ -44,6 +66,10 @@ export function CardHeader({
     </div>
   )
 }
+
+/* ========================================
+   CARD CONTENT
+======================================== */
 
 export function CardContent({
   children,
@@ -55,6 +81,7 @@ export function CardContent({
       {...props}
       className={cn(
         'min-w-0 p-4',
+
         className
       )}
     >
@@ -62,6 +89,10 @@ export function CardContent({
     </div>
   )
 }
+
+/* ========================================
+   CARD FOOTER
+======================================== */
 
 export function CardFooter({
   children,
@@ -72,8 +103,10 @@ export function CardFooter({
     <div
       {...props}
       className={cn(
+        'min-w-0',
         'border-t border-border',
         'px-4 py-3.5',
+
         className
       )}
     >

@@ -1,6 +1,8 @@
 import {
   Suspense,
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useState,
 } from 'react'
 
@@ -14,13 +16,48 @@ import Sidebar from '../components/layout/Sidebar'
 import Topbar from '../components/layout/Topbar'
 import MobileSidebar from '../components/layout/MobileSidebar'
 
+/* ========================================
+   PAGE LOADING
+======================================== */
+
+function PageLoading() {
+  return (
+    <div
+      role="status"
+      className="
+        motion-fade
+        flex min-h-[50vh]
+        items-center justify-center
+      "
+    >
+      <Spinner label="Loading page..." />
+    </div>
+  )
+}
+
+/* ========================================
+   ADMIN LAYOUT
+======================================== */
+
 export default function AdminLayout() {
+  const { pathname } = useLocation()
+
   const [mobileMenuOpen, setMobileMenuOpen] =
     useState(false)
 
-  const { pathname } = useLocation()
+  /* ========================================
+     MOBILE NAVIGATION
+  ======================================== */
 
-  /* Mobile Menu Management */
+  const openMobileMenu = useCallback(() => {
+    setMobileMenuOpen(true)
+  }, [])
+
+  const closeMobileMenu = useCallback(() => {
+    setMobileMenuOpen(false)
+  }, [])
+
+  /* Close mobile navigation on desktop */
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(
@@ -46,29 +83,43 @@ export default function AdminLayout() {
     }
   }, [])
 
-  function openMobileMenu() {
-    setMobileMenuOpen(true)
-  }
+  /* ========================================
+     PAGE NAVIGATION
+  ======================================== */
 
-  function closeMobileMenu() {
+  useLayoutEffect(() => {
     setMobileMenuOpen(false)
-  }
+
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'instant',
+    })
+  }, [pathname])
+
+  /* ========================================
+     WORKSPACE
+  ======================================== */
 
   return (
-    <div className="admin-glass-background min-h-dvh">
+    <div
+      className="
+        admin-glass-background
+        min-h-dvh
+      "
+    >
 
       {/* Desktop Sidebar */}
 
       <div
         className="
-          fixed inset-y-0 left-0 z-40
-          hidden w-sidebar
-          p-3 lg:block
+          fixed inset-y-0 left-0
+          z-40 hidden
+          w-sidebar p-3
+          lg:block
         "
       >
-
         <Sidebar />
-
       </div>
 
       {/* Mobile Sidebar */}
@@ -83,7 +134,8 @@ export default function AdminLayout() {
       <div
         className="
           flex min-h-dvh min-w-0
-          flex-col lg:pl-sidebar
+          flex-col
+          lg:pl-sidebar
         "
       >
 
@@ -97,7 +149,7 @@ export default function AdminLayout() {
           "
         >
 
-          {/* Topbar */}
+          {/* Persistent Topbar */}
 
           <Topbar
             onMenuClick={openMobileMenu}
@@ -122,33 +174,20 @@ export default function AdminLayout() {
               "
             >
 
-              {/* Lazy Loading */}
+              {/* Lazy Loaded Page */}
 
-              <Suspense
-                fallback={
-                  <div
-                    className="
-                      motion-fade
-                      flex min-h-[50vh]
-                      items-center justify-center
-                    "
-                  >
+              <Suspense fallback={<PageLoading />}>
 
-                    <Spinner label="Loading page..." />
-
-                  </div>
-                }
-              >
-
-                {/* Animated Page Transition */}
+                {/* Page Transition */}
 
                 <div
                   key={pathname}
-                  className="motion-page min-w-0"
+                  className="
+                    motion-page
+                    min-w-0
+                  "
                 >
-
                   <Outlet />
-
                 </div>
 
               </Suspense>

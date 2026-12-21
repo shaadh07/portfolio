@@ -105,6 +105,7 @@
 @layer base {
   :root {
     font-family: var(--font-sans);
+
     color: var(--color-foreground);
     background-color: var(--color-background);
 
@@ -117,11 +118,22 @@
 
     /* Motion Configuration */
 
-    --motion-fast: 80ms;
-    --motion-normal: 100ms;
-    --motion-slow: 120ms;
+    --motion-fast: 100ms;
+    --motion-normal: 150ms;
+    --motion-slow: 200ms;
 
-    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-page: 160ms;
+    --motion-dialog: 180ms;
+    --motion-dropdown: 130ms;
+
+    --motion-ease:
+      cubic-bezier(0.22, 1, 0.36, 1);
+
+    --motion-smooth:
+      cubic-bezier(0.2, 0, 0, 1);
+
+    --motion-standard:
+      cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   *,
@@ -133,6 +145,8 @@
   html {
     min-width: 320px;
     min-height: 100%;
+    overscroll-behavior: none;
+
   }
 
   body {
@@ -228,11 +242,32 @@
    MOTION KEYFRAMES
 ======================================== */
 
-/* Fast Page Entrance */
+/* Page Transition */
 
 @keyframes quick-appear {
-  from { opacity: 0.85; }
-  to { opacity: 1; }
+  from {
+    opacity: 0.65;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Panel Entrance */
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Modal Entrance */
@@ -240,21 +275,37 @@
 @keyframes dialog-enter {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: translateY(6px) scale(0.98);
   }
 
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
-/* Sidebar Entrance */
+/* Dropdown Entrance */
+
+@keyframes popover-enter {
+  from {
+    opacity: 0;
+    scale: 0.98;
+    translate: 0 -4px;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+/* Mobile Sidebar */
 
 @keyframes sidebar-enter {
   from {
     opacity: 0;
-    transform: translateX(-12px);
+    transform: translateX(-20px);
   }
 
   to {
@@ -263,7 +314,21 @@
   }
 }
 
-/* Fade Effect */
+/* Right Side Panel */
+
+@keyframes side-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Fade Transition */
 
 @keyframes fade-enter {
   from {
@@ -280,7 +345,7 @@
 @keyframes indicator-enter {
   from {
     opacity: 0;
-    scale: 1 0.4;
+    scale: 1 0.5;
   }
 
   to {
@@ -289,8 +354,36 @@
   }
 }
 
+/* Calendar Forward */
+
+@keyframes calendar-next {
+  from {
+    opacity: 0.6;
+    transform: translateX(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Calendar Previous */
+
+@keyframes calendar-previous {
+  from {
+    opacity: 0.6;
+    transform: translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 /* ========================================
-   SMOKED GLASS COMPONENTS
+   SMOKED GLASS THEME
 ======================================== */
 
 @layer components {
@@ -351,7 +444,7 @@
       );
   }
 
-  /* Sidebar */
+  /* Floating Sidebar */
 
   .glass-sidebar {
     border-radius: var(--radius-panel);
@@ -370,41 +463,47 @@
     border-radius: var(--radius-panel);
   }
 
-  /* Dialogs */
+  /* Dialog */
 
   .glass-dialog {
     border-radius: var(--radius-dialog);
     box-shadow: var(--shadow-dialog);
   }
 
-  /* Dropdowns */
+  /* Dropdown */
 
   .glass-popover {
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-dropdown);
-
-    animation: fade-enter 100ms ease-out;
   }
 
   /* Form Fields */
 
   .glass-input {
     color: var(--color-foreground);
-    background-color: rgb(255 255 255 / 0.045);
+
+    background-color:
+      rgb(255 255 255 / 0.045);
+
     border-color: var(--color-border);
 
     transition:
-      background-color var(--motion-fast) ease,
-      border-color var(--motion-fast) ease;
+      background-color 120ms ease,
+      border-color 120ms ease,
+      box-shadow 120ms ease;
   }
 
   .glass-input:hover {
-    background-color: rgb(255 255 255 / 0.07);
+    background-color:
+      rgb(255 255 255 / 0.07);
+
     border-color: var(--color-border-strong);
   }
 
   .glass-input:focus {
-    background-color: rgb(255 255 255 / 0.08);
+    background-color:
+      rgb(255 255 255 / 0.08);
+
     border-color: var(--color-info);
   }
 
@@ -412,13 +511,14 @@
 
   .glass-modal::backdrop,
   .glass-mobile-menu::backdrop {
-    background-color: rgb(0 0 0 / 0.55);
+    background-color:
+      rgb(0 0 0 / 0.55);
 
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
   }
 
-  /* Glass Rendering */
+  /* Optimized Glass Rendering */
 
   @supports (
     (backdrop-filter: blur(1px)) or
@@ -426,21 +526,24 @@
   ) {
 
     .glass-panel {
-      background-color: rgb(66 64 71 / 0.88);
+      background-color:
+        rgb(66 64 71 / 0.88);
 
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
 
     .glass-sidebar {
-      background-color: rgb(37 36 41 / 0.82);
+      background-color:
+        rgb(37 36 41 / 0.82);
 
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
     }
 
     .glass-topbar {
-      background-color: rgb(53 52 59 / 0.40);
+      background-color:
+        rgb(53 52 59 / 0.40);
 
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
@@ -448,7 +551,8 @@
 
     .glass-dialog,
     .glass-popover {
-      background-color: rgb(51 50 57 / 0.96);
+      background-color:
+        rgb(51 50 57 / 0.96);
 
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
@@ -456,74 +560,292 @@
   }
 
   /* ========================================
-     OPTIMIZED MOTION COMPONENTS
+     PAGE MOTION
   ======================================== */
 
   .motion-page {
-    animation: quick-appear 100ms ease-out;
+    animation:
+      quick-appear
+      var(--motion-page)
+      var(--motion-ease);
   }
 
   .motion-panel {
-    animation: none;
+    animation:
+      panel-enter
+      180ms
+      var(--motion-ease);
   }
 
   .motion-fade {
-    animation: fade-enter 80ms ease-out;
+    animation:
+      fade-enter
+      var(--motion-fast)
+      ease-out;
   }
+
+  .motion-side-panel {
+    animation:
+      side-panel-enter
+      var(--motion-slow)
+      var(--motion-ease);
+  }
+
+  /* ========================================
+     INTERACTIVE CARDS
+  ======================================== */
 
   .motion-card {
     transition:
-      background-color 100ms ease,
-      border-color 100ms ease;
+      translate var(--motion-normal)
+        var(--motion-ease),
+      background-color 120ms ease,
+      border-color 120ms ease;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
+
     .motion-card:hover {
-      border-color: rgb(255 255 255 / 0.20);
+      translate: 0 -2px;
+
+      border-color:
+        rgb(255 255 255 / 0.22);
     }
   }
 
+  /* ========================================
+     SIDEBAR INTERACTIONS
+  ======================================== */
+
+  .glass-sidebar nav a {
+    transition:
+      background-color 130ms ease,
+      border-color 130ms ease,
+      color 130ms ease;
+  }
+
+  .glass-sidebar nav a svg {
+    transition:
+      color 120ms ease,
+      scale var(--motion-normal)
+        var(--motion-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+
+    .glass-sidebar nav a:hover svg {
+      scale: 1.06;
+    }
+
+    .glass-sidebar nav a:not(
+      [aria-current="page"]
+    ):hover {
+      background-color:
+        rgb(255 255 255 / 0.055);
+    }
+  }
+
+  /* Active Navigation Indicator */
+
+  .glass-sidebar nav a[aria-current="page"]
+    > span[aria-hidden="true"] {
+    animation:
+      indicator-enter
+      var(--motion-normal)
+      var(--motion-ease);
+  }
+
+  /* ========================================
+     TOPBAR INTERACTIONS
+  ======================================== */
+
+  .glass-topbar button,
+  .glass-topbar a {
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease,
+      scale var(--motion-fast) ease;
+  }
+
+  /* ========================================
+     BUTTON INTERACTIONS
+  ======================================== */
+
+  button.rounded-control:not(:disabled),
+  a.rounded-control {
+    transition:
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      color var(--motion-fast) ease,
+      opacity var(--motion-fast) ease,
+      scale var(--motion-fast)
+        var(--motion-ease);
+  }
+
+  button.rounded-control:not(:disabled):active,
+  a.rounded-control:active {
+    scale: 0.975;
+  }
+
+  /* ========================================
+     DROPDOWN MOTION
+  ======================================== */
+
+  .glass-popover {
+    transform-origin: top right;
+
+    animation:
+      popover-enter
+      var(--motion-dropdown)
+      var(--motion-ease);
+  }
+
+  .glass-popover button,
+  .glass-popover a {
+    transition:
+      background-color var(--motion-fast) ease,
+      color var(--motion-fast) ease;
+  }
+
+  /* ========================================
+     MODAL MOTION
+  ======================================== */
+
   .glass-modal[open] {
-    animation: fade-enter 100ms ease-out;
+    animation:
+      dialog-enter
+      var(--motion-dialog)
+      var(--motion-ease);
   }
 
   .glass-modal[open]::backdrop,
   .glass-mobile-menu[open]::backdrop {
-    animation: fade-enter 80ms ease-out;
+    animation:
+      fade-enter
+      120ms
+      ease-out;
   }
+
+  /* Mobile Sidebar */
 
   .glass-mobile-menu[open] .glass-sidebar {
-    animation: sidebar-enter 120ms ease-out;
+    animation:
+      sidebar-enter
+      180ms
+      var(--motion-ease);
   }
 
-  .glass-sidebar nav a[aria-current="page"]
-    > span[aria-hidden="true"] {
-    animation: indicator-enter 100ms ease-out;
+  /* ========================================
+     TABLE INTERACTIONS
+  ======================================== */
+
+  .glass-panel tbody tr {
+    transition:
+      background-color
+      var(--motion-fast)
+      ease;
   }
 
-  button.rounded-control:not(:disabled) {
-    transition-property:
-      background-color,
-      border-color,
-      color,
-      opacity;
+  @media (hover: hover) and (pointer: fine) {
 
-    transition-duration: 100ms;
+    .glass-panel tbody tr:hover {
+      background-color:
+        rgb(255 255 255 / 0.045);
+    }
   }
 
-  button.rounded-control:not(:disabled):active {
-    opacity: 0.85;
-    scale: 1;
+  /* ========================================
+     CALENDAR MOTION
+  ======================================== */
+
+  .motion-calendar-next {
+    animation:
+      calendar-next
+      var(--motion-normal)
+      var(--motion-ease);
   }
 
-  .motion-calendar-next,
   .motion-calendar-previous {
-    animation: fade-enter 90ms ease-out;
+    animation:
+      calendar-previous
+      var(--motion-normal)
+      var(--motion-ease);
   }
+
+  /* ========================================
+     NOTES MOTION
+  ======================================== */
 
   .motion-note {
-    animation: quick-appear 90ms ease-out;
+    animation:
+      panel-enter
+      var(--motion-normal)
+      var(--motion-ease);
   }
+}
+
+/* ========================================
+   LOGIN SUCCESS ANIMATION
+======================================== */
+
+@keyframes success-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes success-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.login-success-panel {
+  animation:
+    dialog-enter
+    280ms
+    var(--motion-ease);
+}
+
+.login-success-icon {
+  animation:
+    success-glow
+    300ms
+    var(--motion-ease);
+}
+
+.login-success-ring {
+  stroke: var(--color-success);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+
+  animation:
+    success-draw
+    350ms
+    ease forwards;
+}
+
+.login-success-tick {
+  stroke: var(--color-success);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+
+  animation:
+    success-draw
+    300ms
+    300ms
+    ease forwards;
 }
 
 /* ========================================
@@ -559,10 +881,15 @@
 
   *,
   *::before,
-  *::after {
+  *::after,
+  *::backdrop {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+
     scroll-behavior: auto !important;
   }
 
@@ -570,82 +897,32 @@
   .motion-panel,
   .motion-fade,
   .motion-card,
+  .motion-side-panel,
   .motion-calendar-next,
   .motion-calendar-previous,
   .motion-note,
   .glass-popover,
   .glass-modal[open],
+  .glass-modal[open]::backdrop,
+  .glass-mobile-menu[open]::backdrop,
   .glass-mobile-menu[open] .glass-sidebar {
     animation: none !important;
     transition: none !important;
   }
 
   .motion-card:hover {
+    translate: none;
     transform: none;
   }
 
-  button.rounded-control:not(:disabled):active {
+  .glass-sidebar nav a:hover svg {
     scale: 1;
   }
-}
 
-/* ========================================
-   LOGIN SUCCESS ANIMATION
-======================================== */
-
-@keyframes success-draw {
-  from {
-    stroke-dashoffset: 100;
+  button.rounded-control:not(:disabled):active,
+  a.rounded-control:active {
+    scale: 1;
   }
-
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes success-glow {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.login-success-panel {
-  animation:
-    dialog-enter 280ms var(--motion-ease);
-}
-
-.login-success-icon {
-  animation:
-    success-glow 300ms var(--motion-ease);
-}
-
-.login-success-ring {
-  stroke: var(--color-success);
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-
-  animation:
-    success-draw 350ms ease forwards;
-}
-
-.login-success-tick {
-  stroke: var(--color-success);
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-
-  animation:
-    success-draw 300ms 300ms ease forwards;
-}
-
-/* Reduced Motion */
-
-@media (prefers-reduced-motion: reduce) {
 
   .login-success-panel,
   .login-success-icon,
